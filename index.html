@@ -315,8 +315,7 @@
   const MESSAGE_TEXT  = "";
 
   const TITLE_TEXT = "A Little Valley Tale";
-  const TITLE_SUB  = "";
-
+  const TITLE_SUB  = ""
   const LETTER_TITLE = "My dearest,";
   const LETTER_BODY = [
     "So uhmm, hi pooo sooo I guess you've noticed or nahalata mo sakin to hehe and yesss I have a crush on youuuu its very big like dinosaur big. rauwr.",
@@ -327,7 +326,7 @@
     "Siguro kung iniisip mo ngayon no I don't want your commitment agad kasi we don't know each other that much pa and we are still students and priority parin ang makapagaral and this is just my way of showing my affection and to express my feelings for youuu kasi kung iisipin mo nga naman its hard to be in a relationship ngayon.",
     "and just to be clear po, I'm not saying na ayaw ko ng commitment or anything like that. I just don't want us to rush into something we're not entirely ready for. I want to take things slowly, get to know you better, and see where this goes. If things work out between us, then I'd genuinely be happy to see where we could go. I just want us to enjoy getting to know each other without putting too much pressure on ourselves hehe."
   ];
-  const LETTER_SIGN = "Always yours,\nYour name here";
+  const LETTER_SIGN = "Always yours,\nAshhhh";
 
   // ---- Sound ----
   // Music and sound effects are made by the browser, so no audio files are needed.
@@ -814,13 +813,15 @@
     };
     const treeSol = k => TREES[k].map(([x, y]) => [x - 5, y - 3, 10, 6]);
     const SOL = {
-      village: [[20, 142, 92, 58], [318, 38, 146, 100], [106, 36, 78, 58], [212, 84, 28, 24], [122, 190, 52, 16], [304, 190, 56, 16], [366, 190, 56, 16], [128, 132, 30, 6], ...treeSol("village")],
+      village: [[20, 142, 92, 58], [126, 214, 52, 38], [318, 38, 146, 100], [106, 36, 78, 58], [212, 84, 28, 24], [122, 190, 52, 16], [304, 190, 56, 16], [366, 190, 56, 16], [128, 132, 30, 6], ...treeSol("village")],
       farm: [[330, 30, 120, 86], [294, 150, 12, 14], [20, 40, 34, 232], [226, 36, 68, 46], ...treeSol("farm")],
       tavern: [[0, 0, 480, 46], [30, 56, 230, 22], [70, 140, 44, 26], [190, 160, 44, 26], [320, 134, 44, 26], [76, 130, 12, 6], [196, 150, 12, 6], [346, 124, 12, 6]],
       forest: [[100, 140, 90, 50], ...treeSol("forest")],
       hut: [[0, 0, 480, 46], [186, 106, 108, 40], [330, 122, 12, 6], [22, 98, 28, 32], [428, 98, 28, 32]],
       pier: [[84, 0, 256, 126], [340, 0, 140, 116], [84, 150, 256, 120], [340, 160, 140, 110], [392, 116, 88, 44]],
-      shed: [[0, 0, 480, 50], [30, 70, 40, 60], [400, 80, 50, 60]]
+      shed: [[0, 0, 480, 50], [30, 70, 40, 60], [400, 80, 50, 60]],
+      ariesHome: [[0, 0, 480, 50], [30, 60, 64, 52], [330, 130, 50, 30], [380, 60, 60, 30]],
+      meadow: [[35, 87, 10, 6], [435, 107, 10, 6], [55, 227, 10, 6], [415, 227, 10, 6], [0, 0, 480, 24]]
     };
     const NPC = {
       innkeeper: { x: 110, y: 50, body: "#7a2f2f", hair: "#d9d9d9" },
@@ -831,15 +832,15 @@
     const WARRIOR = { x: 250, y: 168, body: "#8a93a6", hair: "#552", cape: "#b32", hat: "helm", legs: "#555a66" };
 
     // ----- town life: villagers, animals, the pier and the alchemist's hut -----
-    let early = 0, tod = "day", mini = null, fishN = 0, brewed = [0, 0, 0], fxp = [], shake = 0, fennBriefed = false, brannMet = false, pail = 0;
-    const DONE = 7, FISH_GOAL = 5;
+    let early = 0, tod = "day", mini = null, fishN = 0, brewed = [0, 0, 0], fxp = [], shake = 0, fennBriefed = false, brannMet = false, pail = 0, ffN = 0, ff = [], ar = 0;
+    const DONE = 7, FF_GOAL = 6, FISH_GOAL = 5;
     const FISH_SPEED = 2.2;      // how fast the marker swings in the fishing game (lower = slower)
     const EGOAL = () => [
       "Explore the town and talk to the villagers. Someone may need a hand.",
       "Go home and rest. Jeroa wants to fish at dawn.",
       "Meet Jeroa at the pier, east of town.",
       "Catch " + FISH_GOAL + " fish with Jeroa for the feast (" + fishN + "/" + FISH_GOAL + ").",
-      "Head back into town.",
+      "Head back into town. You can hear someone shouting near the bakery stall.",
       fennBriefed ? "Brew 3 potions at the alchemist\u2019s cauldron (" + brewed.reduce((a, b) => a + b, 0) + "/3)." : "Help the alchemist with the feast potions. His hut is just past the fountain.",
       "Go home and rest. Tomorrow is another busy day for the feast."
     ][early];
@@ -856,11 +857,13 @@
     const BRANN = V_NPC.find(n => n.id === "brann"), ODO = V_NPC.find(n => n.name === "Odo");
     const JEROA_PIER = { name: "Jeroa", x: 372, y: 152, body: "#2f6f9f", hair: "#3a2a1a", hat: "cap" };
     const ALCH = { name: "Fenn", x: 336, y: 128, body: "#5a3a9a", hair: "#dddddd" };
+    const ARIES = { name: "Aries", x: 300, y: 172, body: "#e0a030", hair: "#5a3a1a", kid: 1 };
 
     // ----- wild and wandering animals -----
     const ANIM = {
       village: [{ k: "cat", x: 70, y: 232 }, { k: "dog", x: 340, y: 236 }, { k: "chick", x: 250, y: 232 }],
       farm: [{ k: "chick", x: 96, y: 120 }, { k: "chick", x: 104, y: 150 }, { k: "chick", x: 92, y: 182 }],
+      meadow: [{ k: "rabbit", x: 120, y: 150 }, { k: "rabbit", x: 360, y: 190 }, { k: "deer", x: 400, y: 100 }],
       forest: [{ k: "rabbit", x: 250, y: 120 }, { k: "rabbit", x: 420, y: 150 }, { k: "deer", x: 420, y: 196 }, { k: "fox", x: 60, y: 210 }]
     };
     Object.values(ANIM).flat().forEach(a => Object.assign(a, { hx: a.x, hy: a.y, tx: a.x, ty: a.y, t: Math.random() * 2, f: 1, m: 0 }));
@@ -901,6 +904,21 @@
       }
       g.globalAlpha = 1;
     }
+
+    // ----- fireflies in the meadow -----
+    ff = Array.from({ length: 9 }, () => ({ x: 60 + Math.random() * 360, y: 70 + Math.random() * 170, a: Math.random() * 6.3, ph: Math.random() * 6.3 }));
+    function ffStep(dt) {
+      for (const f of ff) { f.a += (Math.random() - 0.5) * 3 * dt; f.x = clamp(f.x + Math.cos(f.a) * 14 * dt, 10, 470); f.y = clamp(f.y + Math.sin(f.a) * 14 * dt, 56, 236); }
+      if (ar !== 1) return;
+      for (let i = ff.length - 1; i >= 0; i--) {
+        if (Math.hypot(P.x - ff[i].x, P.y - 8 - ff[i].y) < 11) {
+          ff.splice(i, 1); ffN++; snd.twinkle();
+          if (ffN >= FF_GOAL) { ar = 2; note("The jar is full! Bring it back to Aries\u2019s house.", 3.5); snd.chime(); }
+          else note("Caught a firefly! (" + ffN + "/" + FF_GOAL + ")", 1.4);
+        }
+      }
+    }
+    const meadowZones = () => [{ x: 190, y: 262, w: 100, h: 8, auto: 1, go: ["village", 112, 14] }];
 
     // ----- fishing with Jeroa -----
     const FISH = ["Silverfin", "River Trout", "Golden Perch", "Moon Carp", "Sunny Bass"];
@@ -1070,6 +1088,32 @@
       R("#2b1236", bx - 1, by - 1, w + 2, 13); R("#ffffff", bx, by, w, 11); R("#ffffff", who.x - 2, by + 11, 4, 3);
       T(txt, who.x, by + 8, "bold 7px Georgia", "#a01818", "center");
     }
+    const ariesTalk = () => {
+      const A = "Aries";
+      if (stage < 4) say([[A, "Hi, Ysa! I\u2019m waiting for the stars to come out. Mama says I can stay up late tonight."]]);
+      else if (ar === 0) say([
+        [A, "Ysa! You\u2019re going stargazing? Wow! Is that a telescope?"],
+        [A, "I\u2019ve never seen a firefly. Grandpa Tomas says they glow in the meadow at night, northwest of town."],
+        [A, "Could you catch some for me before you go? Here, take my jar. I\u2019ll wait right here!"]
+      ], () => { ar = 1; note("Obtained: Jar \u2014 catch fireflies in the meadow", 3.5); snd.start(); });
+      else if (ar === 1) say([[A, "The meadow is northwest, past the alchemist\u2019s hut. They only come out at night!"]]);
+      else if (ar === 2) say([
+        [A, "You\u2019re back! Did you catch any?"],
+        [A, "Whoa\u2026 they\u2019re glowing!"],
+        [A, "They\u2019re so pretty. Thank you, Ysa! Let\u2019s let them go, so they can dance around my room."],
+        [A, "Good luck stargazing! Follow the south road to the Whispering Woods."]
+      ], () => { ar = 3; spawn("spark", 480, 270, 50); snd.chime(); note("Quest complete: fireflies for Aries. The south road is open!", 4); });
+      else say([[A, "The fireflies are dancing all around my room! Good luck stargazing, Ysa!"]]);
+    };
+    const blockSouth = () => {
+      P.y = 244; tgt = null; hold = false;
+      if (ar === 0) say([["Aries", "Ysa! Ysa! Wait up!"], ["Aries", "You\u2019re going stargazing, aren\u2019t you? Please stop by my house first! I have something to ask you."]]);
+      else say([["Ysa", ar === 1 ? "I promised Aries some fireflies. They glow in the meadow, northwest of town." : "I should bring the fireflies back to Aries first."]]);
+    };
+    const ariesZones = () => [
+      npcZ(ARIES, "Talk", ariesTalk),
+      { x: 216, y: 256, w: 48, h: 12, auto: 1, go: ["village", 190, 258] }
+    ];
     const vis = n => !(n.id === "jeroa" && early >= 2) && !(n.id === "brann" && early < 4);
     const chat = n => () => say(n.lines.map(l => [n.name, l]));
     const vZones = () => [
@@ -1093,7 +1137,7 @@
       "Find someone in the tavern who needs help.",
       pailGoal(),
       "Return to the farmer in the tavern.",
-      "Find the stargazing lily in the Whispering Woods, south of town. It only blooms at night. Try using your telescope there.",
+      stage4Goal(),
       "Pick the stargazing lily.",
       "Head home and rest until morning.",
       "Answer the warrior\u2019s challenge."
@@ -1133,6 +1177,10 @@
       ["Quest Board", "Help wanted: Farmer Bram needs a hand with his crops. Reward: a telescope."],
       ["Quest Board", "Also posted: \u201CSlime culling, 3 silver.\u201D \u201CLost cat. Reward: fish.\u201D"]
     ]);
+    const stage4Goal = () => ar === 0 ? "Night has fallen. Before you stargaze, stop by Aries\u2019s house, southwest of the square."
+      : ar === 1 ? "Catch fireflies in the meadow, northwest of town (" + ffN + "/" + FF_GOAL + ")."
+      : ar === 2 ? "Bring the jar of fireflies back to Aries\u2019s house."
+      : "Head south to the Whispering Woods and use your telescope to find the stargazing lily. It only blooms at night.";
     const nWatered = () => plots.reduce((a, b) => a + b, 0);
     const pailGoal = () => (pail === 0 ? "Grab the pail from the shed at the farm, north of town" : pail === 1 ? "Fill the pail at the river" : "Water a crop with the full pail") + " (" + nWatered() + "/4 watered).";
     const takePail = () => {
@@ -1183,9 +1231,11 @@
         { x: 372, y: 134, w: 36, h: 14, auto: 1, go: ["tavern", 240, 236] },
         { x: 128, y: 90, w: 30, h: 14, auto: 1, go: ["hut", 240, 236] },
         { x: 468, y: 148, w: 12, h: 98, auto: 1, go: ["pier", 24, 138] },
+        { x: 24, y: 0, w: 70, h: 24, auto: 1, go: ["meadow", 240, 246] },
         ...vZones(),
         { x: 196, y: 0, w: 60, h: 10, auto: 1, go: ["farm", 230, 248] },
-        { x: 180, y: 262, w: 120, h: 8, auto: 1, go: ["forest", 240, 22] }
+        { x: 138, y: 252, w: 28, h: 12, auto: 1, go: ["ariesHome", 240, 236] },
+        { x: 180, y: 262, w: 120, h: 8, auto: 1, ...(stage === 4 && ar < 3 ? { block: blockSouth } : { go: ["forest", 240, 22] }) }
       ];
       if (scene === "farm") return [
         ...PL.map(([x, y], i) => ({ x: x - 8, y: y - 6, w: 52, h: 42, label: plots[i] ? "" : pail === 2 ? "Water" : "Need water", use: () => water(i) })),
@@ -1201,6 +1251,8 @@
         npcZ(NPC.farmer, "Talk", farmerTalk),
         { x: 216, y: 256, w: 48, h: 12, auto: 1, go: ["village", 390, 152] }
       ];
+      if (scene === "ariesHome") return ariesZones();
+      if (scene === "meadow") return meadowZones();
       if (scene === "shed") return shedZones();
       if (scene === "hut") return hutZones();
       if (scene === "pier") return pierZones();
@@ -1284,6 +1336,7 @@
       if (toast) { toast.t -= dt; if (toast.t <= 0) toast = null; }
       if (talk) talk.c += dt * 45;
       if (mini) (mini.k === "fish" ? fishStep : mixStep)(dt);
+      if (scene === "meadow" && !busy()) ffStep(dt);
       animals(dt);
       for (const q of fxp) { q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 0.98; q.l -= q.d * dt; if (q.k === "smoke") q.s += 30 * dt; }
       fxp = fxp.filter(q => q.l > 0);
@@ -1301,7 +1354,7 @@
         const feet = [P.x - 4, P.y - 4, 8, 4], reach = [P.x - 12, P.y - 14, 24, 18];
         for (const z of zones()) {
           const r = [z.x, z.y, z.w, z.h];
-          if (z.auto) { if (ov(feet, r)) { go(...z.go); break; } }
+          if (z.auto) { if (ov(feet, r)) { if (z.go) go(...z.go); else z.block(); break; } }
           else if (z.use && !near && ov(reach, r)) near = z;
         }
       }
@@ -1310,7 +1363,12 @@
     }
 
     // ----- drawing: pieces -----
+    function kidSprite(x, y, o) {
+      R("rgba(0,0,0,.28)", x - 4, y - 2, 8, 3); R("#3b3b55", x - 3, y - 4, 2, 4); R("#3b3b55", x + 1, y - 4, 2, 4); R(o.body, x - 3, y - 9, 6, 6);
+      R("#f2c9a0", x - 3, y - 15, 6, 6); R(o.hair, x - 4, y - 16, 8, 3); R("#222222", x - 2, y - 12, 1, 1); R("#222222", x + 1, y - 12, 1, 1);
+    }
     function person(x, y, o, d, walk) {
+      if (o.kid) { kidSprite(x, y, o); return; }
       const b = walk ? Math.round(Math.sin(t * 14)) : 0;
       R("rgba(0,0,0,.28)", x - 5, y - 2, 10, 3);
       R(o.legs || "#3b3b55", x - 4, y - 5, 3, 5 - (b > 0 ? 1 : 0));
@@ -1498,6 +1556,8 @@
         R("#8b5e34", sx, 194, 56, 12); R("#a87445", sx, 194, 56, 3);
         for (let i = 0; i < 6; i++) O(k === 0 ? ["#d9534f", "#f2c94c", "#8bc34a"][i % 3] : k === 1 ? "#d9a75c" : ["#9a6bd1", "#6bc1d1"][i % 2], sx + 6 + i * 8, 193, 3);
       });
+      R("#d9bc86", 20, 6, 190, 18); R("#6b4423", 62, 26, 3, 12); R("#8b5e34", 42, 24, 44, 11); T("\u2190 MEADOW", 64, 32, "bold 6px Georgia", "#ffe9b0", "center");
+      bld(126, 214, 52, 38, "#d9b27a", "#4a7ab8"); R("#4a2a12", 142, 236, 16, 16); R(night ? "#ffd36b" : "#9be8ff", 130, 236, 10, 8); R(night ? "#ffd36b" : "#9be8ff", 164, 236, 10, 8);
       R("#6b4423", 130, 134, 28, 4); R("#6b4423", 132, 138, 3, 5); R("#6b4423", 153, 138, 3, 5);
       R("#6b4423", 452, 160, 3, 14); R("#8b5e34", 434, 150, 38, 12); R("#a87445", 434, 150, 38, 2); T("PIER \u2192", 453, 159, "bold 7px Georgia", "#ffe9b0", "center");
     }
@@ -1521,6 +1581,26 @@
       R("#d6bd82", 54, 40, 6, 232); R("#2f7fb8", 20, 40, 34, 232); R("#3f93cc", 24, 40, 26, 232);             // the river
       for (let i = 0; i < 14; i++) R("rgba(255,255,255,.35)", 26 + (i * 7) % 20, 44 + (i * 41 + t * 24) % 224, 6, 1);
       bld(228, 36, 64, 46, "#a07a4a", "#5a3a22"); R("#4a2a12", 252, 62, 16, 20); T("SHED", 260, 54, "bold 7px Georgia", "#ffe9b0", "center");
+    }
+    function bgAries() {
+      R("#9a7a58", 0, 0, 480, 270);
+      for (let y = 50; y < 270; y += 12) R("rgba(0,0,0,.12)", 0, y, 480, 1);
+      R("#e8d8b8", 0, 0, 480, 50); R("#c9b48e", 0, 44, 480, 6);
+      R("#1b2650", 200, 8, 50, 32); R("#ffffff", 210, 14, 2, 2); R("#ffffff", 232, 24, 2, 2); R("#fff6d0", 236, 12, 6, 6); R("#6b4423", 198, 6, 54, 3); R("#6b4423", 224, 6, 3, 36);
+      R("#4a7ab8", 30, 60, 64, 52); R("#7aa6e0", 30, 60, 64, 12); R("#ffffff", 34, 64, 20, 10);
+      R("#a8442c", 150, 140, 180, 80); R("#c9604a", 156, 146, 168, 68);
+      R("#6b4423", 380, 60, 60, 30); R("#e8553a", 388, 66, 10, 10); R("#f2c94c", 402, 66, 10, 10); R("#4cc26c", 416, 66, 10, 10);
+      R("#6b4423", 330, 130, 50, 30); R("#7d522b", 330, 130, 50, 5);
+      if (ar === 3) for (let i = 0; i < 7; i++) { const p = 0.5 + 0.5 * Math.sin(t * 3 + i * 1.7); O("rgba(255,240,120," + 0.2 * p + ")", 240 + Math.sin(t * 0.8 + i * 2) * 90, 120 + Math.cos(t * 0.6 + i * 3) * 50, 7); O("rgba(255,250,170,.95)", 240 + Math.sin(t * 0.8 + i * 2) * 90, 120 + Math.cos(t * 0.6 + i * 3) * 50, 1.4); }
+      R("#a02c3c", 224, 250, 32, 18);
+    }
+    function bgMeadow() {
+      R("#5f9a4a", 0, 0, 480, 270);
+      for (let i = 0; i < 160; i++) R(i % 3 ? "#6cad54" : "#4d8a3c", (i * 59) % 476, (i * 83) % 266, 3, 2);
+      for (let i = 0; i < 40; i++) { const x = (i * 97) % 470 + 4, y = 40 + (i * 61) % 210; R(["#ffffff", "#fff176", "#f48fb1", "#ce93d8"][i % 4], x, y, 2, 2); R("#3f7a30", x, y + 2, 1, 3); }
+      R("#d9bc86", 190, 226, 100, 44);
+      R("#8b6b3a", 0, 18, 480, 3); for (let x = 0; x < 480; x += 24) R("#8b6b3a", x, 12, 3, 14);
+      R("#6b4423", 430, 232, 3, 16); R("#8b5e34", 414, 224, 34, 12); T("MEADOW", 431, 233, "bold 6px Georgia", "#ffe9b0", "center");
     }
     function bgShed() {
       R("#7a5a3a", 0, 0, 480, 270);
@@ -1600,6 +1680,8 @@
       if (scene === "village") { bgVillage(); addTrees("village"); V_NPC.filter(vis).forEach(addNpc); if (stage >= 7) addNpc(WARRIOR); }
       else if (scene === "farm") { bgFarm(); addTrees("farm"); }
       else if (scene === "tavern") { bgTavern(); Object.values(NPC).forEach(addNpc); }
+      else if (scene === "ariesHome") { bgAries(); addNpc(ARIES); }
+      else if (scene === "meadow") { bgMeadow(); [[40, 90], [440, 110], [60, 230], [420, 230]].forEach(([x, y]) => ents.push({ y, f: () => tree(x, y) })); }
       else if (scene === "shed") bgShed();
       else if (scene === "hut") { bgHut(); addNpc(ALCH); }
       else if (scene === "pier") { bgPier(); if (early >= 2) addNpc(JEROA_PIER); }
@@ -1608,18 +1690,20 @@
       ents.sort((a, b) => a.y - b.y).forEach(e => e.f());
       if (mini && mini.k === "fish") fishWorld();
       if (scene === "village" && early === 4) shouts();
+      if (scene === "meadow" && !night) { g.fillStyle = "rgba(30,20,90,.42)"; g.fillRect(0, 0, 480, 270); }
       if (scene !== "tavern" && scene !== "hut") {
         if (tod === "eve") { g.fillStyle = "rgba(255,130,50,.17)"; g.fillRect(0, 0, 480, 270); }
         if (tod === "dawn") { g.fillStyle = "rgba(255,170,170,.2)"; g.fillRect(0, 0, 480, 270); }
       }
 
-      if (night && scene !== "tavern" && scene !== "hut") {
+      if (night && scene !== "tavern" && scene !== "hut" && scene !== "ariesHome" && scene !== "shed") {
         const gr = g.createRadialGradient(P.x, P.y - 8, 16, P.x, P.y - 8, 170);
         gr.addColorStop(0, "rgba(10,14,60,.25)"); gr.addColorStop(1, "rgba(6,8,40,.8)");
         g.fillStyle = gr; g.fillRect(0, 0, 480, 270);
         if (scene === "forest") for (let i = 0; i < 9; i++) O("rgba(255,240,140," + (0.5 + 0.5 * Math.sin(t * 3 + i)) + ")", (i * 61) % 470 + Math.sin(t + i) * 10, (i * 47) % 250 + Math.cos(t * 0.8 + i) * 8, 1.4);
       }
       if (scene === "forest" && lily === 1) flower(364, 110, 8, true);
+      if (scene === "meadow") for (const f of ff) { const p = 0.5 + 0.5 * Math.sin(t * 3 + f.ph); O("rgba(255,240,120," + 0.18 * p + ")", f.x, f.y, 7); O("rgba(255,250,170,.95)", f.x, f.y, 1.4); }
 
       // ----- interface (drawn at full size) -----
       g.setTransform(1, 0, 0, 1, 0, 0);
@@ -1630,6 +1714,7 @@
       gl.forEach((l, i) => T(l, 28, 60 + i * 24, "20px Georgia", "#fff6e0"));
       let iy = 14 + h + 26;
       if (hasScope) { g.save(); g.translate(32, iy); g.rotate(-0.6); g.fillStyle = "#8a5a2a"; g.fillRect(-14, -4, 18, 8); g.fillStyle = "#c9a24e"; g.fillRect(4, -5, 10, 10); g.fillStyle = "#9ad7f0"; g.fillRect(13, -4, 3, 8); g.restore(); T("Telescope (T)", 54, iy + 6, "17px Georgia", "#ffe9b0"); iy += 32; }
+      if (ar === 1 || ar === 2) { g.fillStyle = "rgba(200,230,255,.5)"; g.fillRect(24, iy - 10, 16, 18); g.strokeStyle = "#e8f2ff"; g.lineWidth = 2; g.strokeRect(24, iy - 10, 16, 18); for (let i = 0; i < Math.min(ffN, 6); i++) O("#fff59a", 28 + (i % 3) * 5, iy - 5 + Math.floor(i / 3) * 7, 1.6); T("Jar (" + ffN + "/" + FF_GOAL + ")", 54, iy + 6, "17px Georgia", "#fff6c0"); iy += 32; }
       if (pail) { g.fillStyle = "#8a8a8a"; g.fillRect(24, iy - 8, 16, 14); g.fillStyle = pail === 2 ? "#4aa3d8" : "#555555"; g.fillRect(24, iy - 8, 16, 4); T(pail === 2 ? "Pail (full)" : "Pail (empty)", 54, iy + 6, "17px Georgia", "#e8f2ff"); iy += 32; }
       if (hasLily) { flower(32, iy, 11, false); T("Stargazing Lily", 54, iy + 6, "17px Georgia", "#ffd6e8"); }
 
