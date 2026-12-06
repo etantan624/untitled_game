@@ -50,6 +50,13 @@
   #rpgUse { right: calc(3% + 80px); width: 64px; height: 64px; border-radius: 50%; font-size: 28px; }
   #rpgAct:focus-visible, #rpgUse:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
+  #bossCtl { position: absolute; left: 3%; bottom: 5%; display: none; gap: 10px; }
+  #bossCtl button {
+    width: 58px; height: 58px; border-radius: 50%; border: 2px solid #ff9ec8; background: rgba(0, 0, 0, .55);
+    color: #ffd6e8; font-size: 24px; cursor: pointer; display: grid; place-items: center; touch-action: none; user-select: none;
+  }
+  #bossCtl button:active { background: rgba(214, 58, 138, .7); }
+
   /* ---------- Start screen ---------- */
   .title {
     position: absolute;
@@ -273,11 +280,13 @@
       <h1 id="titleText"></h1>
       <p id="titleSub"></p>
       <button class="btn play" id="playBtn">&#9654; Play</button>
+      <small id="musicHint" style="display:none">\u266A Tap anywhere on the screen to start the music</small>
       <small>Move: WASD / arrows, or touch and hold &middot; Interact: E, Space or the E button</small>
     </div>
   </div>
   <button id="rpgAct" aria-label="Interact">E</button>
   <button id="rpgUse" aria-label="Use the telescope">&#128301;</button>
+  <div id="bossCtl"><button data-k="left" aria-label="Move left">&#9664;</button><button data-k="right" aria-label="Move right">&#9654;</button><button data-k="roll" aria-label="Dodge roll">&#10557;</button><button data-k="bloom" id="bloomBtn" aria-label="Lily bloom">&#127800;</button></div>
   <div id="popup" role="dialog" aria-live="polite">
     <div class="card">
       <h1 id="msgTitle"></h1>
@@ -311,14 +320,15 @@
 <script>
   // ============ EDIT THESE ============
   const HITS_NEEDED   = 5;
-  const MESSAGE_TITLE = "Hi Crush >_<";
+  const MESSAGE_TITLE = "Hi Crusxh >_<";
   const MESSAGE_TEXT  = "";
 
   const TITLE_TEXT = "A Little Valley Tale";
-  const TITLE_SUB  = ""
-  const LETTER_TITLE = "My dearest,";
+  const TITLE_SUB  = "";
+
+  const LETTER_TITLE = "To Yesha Camachowsss";
   const LETTER_BODY = [
-    "So uhmm, hi pooo sooo I guess you've noticed or nahalata mo sakin to hehe and yesss I have a crush on youuuu its very big like dinosaur big. rauwr.",
+     "So uhmm, hi pooo sooo I guess you've noticed or nahalata mo sakin to hehe and yesss I have a crush on youuuu its very big like dinosaur big. rauwr.",
     "Anyways, jokes aside I actually have a crush on you po like very big, and sa totoo lang bihira lang ako magka gusto kaya eto ako nga baliw na baliw sayooo at partida kahit crush ko palang loyal na agad ako kahit umabot pa ng taon man yan.",
     "Also I want to know you better po hehe. Actually sabi ko sa sarili ko inde muna ako magkakagusto sa ibang tao pero simula nung nakaka encounter kita unti-unti rin nagbabago ung desisyon ko.",
     "then nahihiya talaga ako kasi its my first time na umamin sa ibang tao, kahit nga ako di makapaniwala na ginagawa ko to ngayon eh.",
@@ -331,11 +341,20 @@
   // ---- Sound ----
   // Music and sound effects are made by the browser, so no audio files are needed.
   // To use your own songs instead, put the files next to this HTML file and type their names:
-  const GAME_MUSIC_FILE = "";   // song while playing, e.g. "game.mp3"
-  const LOVE_MUSIC_FILE = "";   // song for the ending, e.g. "love.mp3"
-  const LETTER_MUSIC_FILE = "it-might-be-you.mp3";      // song that starts when "Read the letter" is pressed
-  const FINALE_MUSIC_FILE = "pwede-ka-ba.mp3";  // song that starts when "One last thing" is pressed
-                                                    // (put your copies of the files next to this HTML file)
+  // Each place in the game has its own slot. Leave a slot as "" to use the built-in music there.
+  const TITLE_MUSIC_FILE  = "";   // splash screen (the start screen), e.g. "splash.mp3"
+  const MAIN_MUSIC_FILE   = "";   // main theme: the town (village, tavern, alchemist’s hut, Aries’s house)
+  const MEADOW_MUSIC_FILE = "";   // the meadow (catching fireflies)
+  const FARM_MUSIC_FILE   = "";   // the farm and its shed
+  const FISH_MUSIC_FILE   = "";   // the pier (fishing)
+  const BREW_MUSIC_FILE   = "";   // the potion table (brewing)
+  const STAR_MUSIC_FILE   = "";   // the Whispering Woods (stargazing)
+  const BOSS_MUSIC_FILE   = "";   // the boss fight
+  const GAME_MUSIC_FILE   = "";   // the archery duel (also plays anywhere whose own slot is empty)
+  const LOVE_MUSIC_FILE   = "";   // after the glass shatters, during the message card
+  const LETTER_MUSIC_FILE = "pwede-ka-ba.mp3";      // starts when "Read the letter" is pressed
+  const FINALE_MUSIC_FILE = "it-might-be-you.mp3";  // starts when "One last thing" is pressed
+  // (put your audio files in the same folder as this HTML file)
   const MUSIC_VOLUME = 0.5;     // 0 to 1
   const SFX_VOLUME   = 0.8;     // 0 to 1
   // ====================================
@@ -368,10 +387,12 @@
   // ---------- Sound ----------
   const snd = (() => {
     let ac = null, master, mIn, sfx, reverb, noiseBuf;
-    let muted = false, pending = "game", cur = "off", mode = "off", timer = 0, nextT = 0, step = 0;
+    let muted = false, pending = "title", cur = "off", mode = "off", timer = 0, nextT = 0, step = 0;
     const files = {};
     const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
-    const FILE_FOR = { game: GAME_MUSIC_FILE, love: LOVE_MUSIC_FILE, letter: LETTER_MUSIC_FILE, finale: FINALE_MUSIC_FILE };
+    const FILE_FOR = { title: TITLE_MUSIC_FILE, main: MAIN_MUSIC_FILE, meadow: MEADOW_MUSIC_FILE, farm: FARM_MUSIC_FILE, fish: FISH_MUSIC_FILE, brew: BREW_MUSIC_FILE, star: STAR_MUSIC_FILE,
+      game: GAME_MUSIC_FILE, love: LOVE_MUSIC_FILE, boss: BOSS_MUSIC_FILE, letter: LETTER_MUSIC_FILE, finale: FINALE_MUSIC_FILE };
+    const synthFor = m => m === "boss" ? "boss" : ["love", "letter", "finale"].includes(m) ? "love" : "game";
 
     // Chords and melody for the two tunes (MIDI note numbers)
     const GAME_CH = [[60, 64, 67, 72], [55, 59, 62, 67], [57, 60, 64, 69], [53, 57, 60, 65]];
@@ -379,6 +400,7 @@
     const LOVE_CH = [[57, 60, 64], [53, 57, 60], [55, 59, 62], [60, 64, 67]];
     const LOVE_BASS = [45, 41, 43, 48];
     const LOVE_MEL = [76, 79, 81, 79, 77, 76, 74, 72, 74, 76, 79, 76, 72, 74, 76, 0];
+    const BOSS_CH = [[57, 60, 64], [53, 57, 60], [55, 59, 62], [52, 56, 59]];
     const PENTA = [1046.5, 1174.7, 1318.5, 1568, 1760, 2093];
 
     function init() {
@@ -424,7 +446,7 @@
           if (!ac) return;
           if (document.hidden) ac.suspend(); else ac.resume();
         });
-        ["game", "love", "letter", "finale"].forEach(getEl);       // start loading any songs right away
+        Object.keys(FILE_FOR).forEach(getEl);       // start loading any songs right away
       }
       if (ac.state !== "running") ac.resume();
       if (pending !== cur) applyMusic(pending, 1.5);
@@ -452,6 +474,10 @@
         mnote(mtof(n), t, 0.9, "triangle", 0.07);
         mnote(mtof(n + 12), t, 0.5, "sine", 0.02);
         if (i === 0) mnote(mtof(ch[0] - 12), t, 1.8, "sine", 0.09, 0.03);
+      } else if (mode === "boss") {            // tense, driving arpeggios over a low pulse
+        const bar = Math.floor(step / 8) % 4, i = step % 8, ch = BOSS_CH[bar];
+        mnote(mtof(ch[[0, 1, 2, 1, 0, 2, 1, 2][i]]), t, 0.3, "sawtooth", 0.035);
+        if (i % 4 === 0) mnote(mtof(ch[0] - 24), t, 0.9, "sine", 0.14, 0.02);
       } else if (mode === "love") {            // slow, warm pads with a bell melody
         const bar = Math.floor(step / 4) % 4, i = step % 4, ch = LOVE_CH[bar];
         if (i === 0) {
@@ -471,8 +497,8 @@
       step++;
     }
     function schedule() {
-      if (!ac || (mode !== "game" && mode !== "love")) return;
-      const len = mode === "love" ? 0.9 : 0.3;
+      if (!ac || !["game", "love", "boss"].includes(mode)) return;
+      const len = mode === "love" ? 0.9 : mode === "boss" ? 0.22 : 0.3;
       while (nextT < ac.currentTime + 0.4) { playStep(nextT); nextT += len; }
     }
     function ramp(param, v, secs) {
@@ -500,7 +526,7 @@
         el.volume = 0;
         el.preload = "auto";
         // if the song can't be loaded, use the built-in tune instead of silence
-        el.onerror = () => { if (cur === m) startSynth(m === "game" ? "game" : "love", 1.5); };
+        el.onerror = () => { if (cur === m) startSynth(synthFor(m), 1.5); };
       }
       return el;
     }
@@ -515,13 +541,14 @@
         mode = "off";
         ramp(mIn.gain, 0, 0.5);
         el.muted = muted;
-        el.play().catch(() => { if (cur === m && el.error) startSynth(m === "game" ? "game" : "love", 1.5); });
+        el.play().catch(() => { if (cur === m && el.error) startSynth(synthFor(m), 1.5); });
         fadeEl(el, MUSIC_VOLUME, fade, false);
       } else {                                 // the built-in tune
-        startSynth(m === "game" ? "game" : "love", fade);
+        startSynth(synthFor(m), fade);
       }
     }
     function startSynth(m, fade) {
+      if (mode === m && timer) { ramp(mIn.gain, MUSIC_VOLUME * 1.6, fade); return; }      // already playing this tune
       mode = m;
       step = 0;
       nextT = ac.currentTime + 0.1;
@@ -562,7 +589,7 @@
 
     return {
       init,
-      music: (m, fade = 1.5) => applyMusic(m, fade),
+      music: (m, fade = 1.5) => { if (ac && m === cur) return; applyMusic(m, fade); },
       setMuted(v) {
         muted = v;
         if (ac) master.gain.setTargetAtTime(v ? 0 : 1, ac.currentTime, 0.05);
@@ -736,14 +763,14 @@
   }
   function shoot() {
     const now = performance.now();
-    if (!started || state !== "play" || now - lastShot < 350) return;
+    if (!started || state !== "play" || now - lastShot < 350 || rollT > 0 || bossResult) return;
     lastShot = now;
     shots++;
     snd.shoot();
     const { angle, power } = aimInfo();
     arrows.push({
       x: BOW.x + Math.cos(angle) * 50, y: BOW.y + Math.sin(angle) * 50,
-      vx: Math.cos(angle) * power, vy: Math.sin(angle) * power, angle
+      vx: Math.cos(angle) * power, vy: Math.sin(angle) * power, angle, pierce: starT > 0
     });
   }
   cv.addEventListener("pointermove", e => { aim = toLogical(e); });
@@ -772,8 +799,12 @@
   }
   function startArrow() {                          // the warrior's duel begins
     started = true;
+    snd.music("game", 1.5);
     snd.start();
   }
+  const musicHint = document.getElementById("musicHint");
+  if (TITLE_MUSIC_FILE) musicHint.style.display = "block";
+  document.addEventListener("pointerdown", () => { musicHint.style.display = "none"; }, { once: true, capture: true });
   playBtn.addEventListener("click", startGame);
   playBtn.focus({ preventScroll: true });
 
@@ -832,7 +863,7 @@
     const WARRIOR = { x: 250, y: 168, body: "#8a93a6", hair: "#552", cape: "#b32", hat: "helm", legs: "#555a66" };
 
     // ----- town life: villagers, animals, the pier and the alchemist's hut -----
-    let early = 0, tod = "day", mini = null, fishN = 0, brewed = [0, 0, 0], fxp = [], shake = 0, fennBriefed = false, brannMet = false, pail = 0, ffN = 0, ff = [], ar = 0;
+    let bossDone = false, early = 0, tod = "day", mini = null, fishN = 0, brewed = [0, 0, 0], fxp = [], shake = 0, fennBriefed = false, brannMet = false, pail = 0, ffN = 0, ff = [], ar = 0;
     const DONE = 7, FF_GOAL = 6, FISH_GOAL = 5;
     const FISH_SPEED = 2.2;      // how fast the marker swings in the fishing game (lower = slower)
     const EGOAL = () => [
@@ -1049,7 +1080,7 @@
       [J, "The feast is tomorrow night and the whole town needs fish. They bite best at dawn \u2014 and I could use another pair of hands."],
       [J, "Go home and get some rest. Meet me at the pier at first light!"]
     ], () => { early = 1; tod = "eve"; note("Quest: help Jeroa fish for the feast", 3.5); snd.start(); })
-      : say([[J, "Rest up, Ysa. Dawn comes early! Your house is just over there."]]);
+      : say([[J, "Rest up, Ysa. Dawn comes early!"]]);
     const jeroaPier = () => {
       if (early >= 4) { say([[J, "Thanks to you the feast will have fish aplenty!"]]); return; }
       say(early === 2
@@ -1131,6 +1162,12 @@
       { x: 0, y: 110, w: 6, h: 70, auto: 1, go: ["village", 462, 204] }
     ];
 
+    // ----- music for each place (falls back to the archery/built-in music when a slot is empty) -----
+    const SLOT = { main: MAIN_MUSIC_FILE, meadow: MEADOW_MUSIC_FILE, farm: FARM_MUSIC_FILE, fish: FISH_MUSIC_FILE, brew: BREW_MUSIC_FILE, star: STAR_MUSIC_FILE };
+    const SCENE_SLOT = { village: "main", tavern: "main", hut: "main", ariesHome: "main", farm: "farm", shed: "farm", pier: "fish", meadow: "meadow", forest: "star" };
+    const sceneMusic = () => { const k = mini && mini.k === "mix" ? "brew" : SCENE_SLOT[scene]; snd.music(SLOT[k] ? k : "game", 1.5); };
+    let lastScene = null, lastMini = null;
+
     // ----- story -----
     const goal = () => early < DONE ? EGOAL() : [
       "Walk into town and enter the tavern hall.",
@@ -1206,20 +1243,21 @@
       { x: 330, y: 128, w: 40, h: 36, label: pail ? "" : "Pail", use: takePail },
       { x: 216, y: 256, w: 48, h: 12, auto: 1, go: ["farm", 258, 96] }
     ];
-    const pick = () => { lily = 2; hasLily = true; snd.chime(); cut = { t: 0, ready: false }; };
+    const pick = () => { lily = 2; hasLily = true; bloomReady = true; snd.chime(); cut = { t: 0, ready: false }; };
     const closeCut = () => fadeThen(() => {
       cut = null; scene = "village"; P.x = 240; P.y = 244; stage = 6; tgt = null;
     }, 0.3, "", () => say([["Ysa", "What a night\u2026 Time to head home and rest until morning."]]));
     const home = () => {
-      if (early === 1) { fadeThen(() => { early = 2; tod = "dawn"; scene = "village"; P.x = 70; P.y = 222; tgt = null; }, 1.8, "Zzz\u2026", () => note("Early morning \u2014 the pier is east of town", 4)); return; }
-      if (early === 6) { fadeThen(() => { early = 7; tod = "day"; scene = "village"; P.x = 70; P.y = 222; tgt = null; }, 1.8, "Zzz\u2026", () => note("A new day begins \u2014 the feast is almost here", 4)); return; }
+      if (early === 1) { fadeThen(() => { early = 2; tod = "dawn"; scene = "village"; P.x = 70; P.y = 222; tgt = null; }, 1.8, "zzz\u2026", () => note("Early morning \u2014 the pier is east of town", 4)); return; }
+      if (early === 6) { fadeThen(() => { early = 7; tod = "day"; scene = "village"; P.x = 70; P.y = 222; tgt = null; }, 1.8, "zzz\u2026", () => note("A new day begins \u2014 the feast is almost here", 4)); return; }
       if (stage === 6) fadeThen(() => {
         night = false; stage = 7; scene = "village"; P.x = 70; P.y = 222; tgt = null;
-      }, 2, "Zzz\u2026", () => { note("A new day begins", 2.4); say([
-        ["Sir Aldric", "Halt, Ysa! I am Sir Aldric, warrior of the northern watch."],
-        ["Sir Aldric", "They say you have a steady aim. Let us see it \u2014 I challenge you to an archery duel!"],
-        ["Sir Aldric", "Strike the target five times. Every miss will cost you a point. Show me what you\u2019ve got!"]
-      ], () => fadeThen(() => { on = false; cv.style.display = "none"; actBtn.style.display = "none"; useBtn.style.display = "none"; cancelAnimationFrame(raf); startArrow(); }, 0.2)); });
+      }, 2, "zzz\u2026", () => { note("A new day begins\u2026 but the sky is scarlet", 3.2); say([
+        ["Ysa", "The sky has turned red\u2026 something is waiting in the square."],
+        ["Lady Maelis", "Stop, little archer. Sir Aldric guards the northern road \u2014 and I guard Sir Aldric."],
+        ["Lady Maelis", "None pass who cannot pierce my flurry. Come. Let the petals fall."],
+        ["Ysa", "Then I\u2019ll pierce it. Starlight, don\u2019t fail me."]
+      ], () => fadeThen(() => { on = false; cv.style.display = "none"; actBtn.style.display = "none"; useBtn.style.display = "none"; cancelAnimationFrame(raf); startBoss(); }, 0.2)); });
       else say([["Ysa", stage < 6 ? "My cozy little home. I\u2019ll rest here once the day\u2019s work is done." : "I feel all rested."]]);
     };
 
@@ -1336,6 +1374,7 @@
       if (toast) { toast.t -= dt; if (toast.t <= 0) toast = null; }
       if (talk) talk.c += dt * 45;
       if (mini) (mini.k === "fish" ? fishStep : mixStep)(dt);
+      if (scene !== lastScene || (mini ? mini.k : null) !== lastMini) { lastScene = scene; lastMini = mini ? mini.k : null; sceneMusic(); }
       if (scene === "meadow" && !busy()) ffStep(dt);
       animals(dt);
       for (const q of fxp) { q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 0.98; q.l -= q.d * dt; if (q.k === "smoke") q.s += 30 * dt; }
@@ -1677,7 +1716,7 @@
       } }];
       const addTrees = (k, c1, c2) => TREES[k].forEach(([x, y]) => ents.push({ y, f: () => tree(x, y, c1, c2) }));
       const addNpc = n => ents.push({ y: n.y, f: () => person(n.x + (n === BRANN && early === 4 ? Math.sin(t * 30) * 0.7 : 0), n.y, n, "d", 0) });
-      if (scene === "village") { bgVillage(); addTrees("village"); V_NPC.filter(vis).forEach(addNpc); if (stage >= 7) addNpc(WARRIOR); }
+      if (scene === "village") { bgVillage(); addTrees("village"); V_NPC.filter(vis).forEach(addNpc); if (stage >= 7 && bossDone) addNpc(WARRIOR); }
       else if (scene === "farm") { bgFarm(); addTrees("farm"); }
       else if (scene === "tavern") { bgTavern(); Object.values(NPC).forEach(addNpc); }
       else if (scene === "ariesHome") { bgAries(); addNpc(ARIES); }
@@ -1782,6 +1821,7 @@
     }
     return {
       begin() {
+        lastScene = null; lastMini = null;
         on = true;
         cv.style.display = "block";
         actBtn.style.display = "grid";
@@ -1792,6 +1832,18 @@
           ["Ysa", "The whole town is busy getting ready for tomorrow\u2019s feast. Maybe someone could use a hand!"],
           ["Tip", "Move with WASD or the arrow keys, or touch and hold the screen. Press E or Space (or the E button) to interact."]
         ]);
+      },
+      resume() {                                    // after the boss: the knight's challenge
+        lastScene = null; lastMini = null;
+        bossDone = true; on = true; scene = "village"; night = false; tod = "day"; P.x = 200; P.y = 170; tgt = null;
+        cv.style.display = "block"; actBtn.style.display = "grid";
+        prev = performance.now(); raf = requestAnimationFrame(loop);
+        note("The scarlet storm fades\u2026", 3);
+        say([
+          ["Sir Aldric", "So you have felled the Scarlet Blade. Impressive."],
+          ["Sir Aldric", "I am Sir Aldric, warrior of the northern watch. Show me that aim of yours \u2014 an archery duel!"],
+          ["Sir Aldric", "Strike the target five times. Every miss will cost you a point. Show me what you\u2019ve got!"]
+        ], () => fadeThen(() => { on = false; cv.style.display = "none"; actBtn.style.display = "none"; useBtn.style.display = "none"; cancelAnimationFrame(raf); startArrow(); }, 0.2));
       }
     };
   })();
@@ -2094,9 +2146,180 @@
     }
   }
 
+  // ---------- Boss fight: Lady Maelis, the Scarlet Blade (an original boss, inspired by the graceful-duelist style) ----------
+  const BOSS_X = 820;
+  let bossOn = false, boss = null, projs = [], plHP = 100, bloomReady = false, bloomUsed = false;
+  let starT = 0, rollT = 0, rollCd = 0, rollDir = -1, invT = 0, hurtT = 0, bossEndT = 0, bossResult = "", bossClock = 0;
+  const bk = {};
+  const bossCtl = document.getElementById("bossCtl");
+
+  function startBoss() {
+    bossOn = true; started = true; state = "play";
+    boss = { hp: 100, max: 100, phase: 1, cd: 2.4, atk: null, hurt: 0, dead: false };
+    plHP = 100; projs = []; arrows = []; stuck = []; groundArrows = []; floaters = [];
+    BOW.x = 110; bloomUsed = false; starT = 0; rollT = 0; rollCd = 0; invT = 0; hurtT = 0; bossEndT = 0; bossResult = ""; bossClock = 0;
+    bossCtl.style.display = "flex";
+    document.getElementById("bloomBtn").style.display = bloomReady ? "grid" : "none";
+    snd.music("boss", 1.2);
+  }
+  function bossFinish() {
+    bossOn = false; started = false; bossCtl.style.display = "none"; BOW.x = 110;
+    reset();                                          // a fresh archery duel for the knight
+    snd.music("game", 1.5);
+    RPG.resume();
+  }
+  function hurtPlayer(d) {
+    if (invT > 0 || rollT > 0 || boss.dead || bossResult) return;
+    plHP -= d; invT = 0.9; hurtT = 0.35; snd.miss(true);
+    boss.hp = Math.min(boss.max, boss.hp + 2);       // she heals a little whenever she lands a hit
+    if (plHP <= 0) { plHP = 0; bossResult = "lose"; bossEndT = 2.6; projs = []; }
+  }
+  function doRoll() {
+    if (!bossOn || rollCd > 0 || bossResult) return;
+    rollT = 0.35; rollCd = 0.9; rollDir = (bk.right ? 1 : 0) - (bk.left ? 1 : 0) || -1; snd.shoot();
+  }
+  function doBloom() {                                // the stargazing lily: heals and makes arrows pierce for double damage
+    if (!bossOn || !bloomReady || bloomUsed || boss.dead || bossResult) return;
+    bloomUsed = true; plHP = Math.min(100, plHP + 50); starT = 10;
+    document.getElementById("bloomBtn").style.display = "none";
+    floaters.push({ text: "Starlight Bloom!", x: BOW.x, y: 300, life: 1.8, color: "#d63a8a" });
+    burst(BOW.x, 360, 40, "\u2665", PINKS, 380, 26); snd.chime(); snd.twinkle();
+  }
+  function bossArrow(a) {
+    if (!boss || boss.dead || a.hit) return false;
+    for (const p of projs) {
+      if (p.k === "petal" && !p.dead && Math.hypot(a.x - p.x, a.y - p.y) < 16) { p.dead = true; burst(p.x, p.y, 6, "\u2665", PINKS, 160, 14); snd.pop(); return true; }
+    }
+    const head = Math.hypot(a.x - BOSS_X, a.y - (GROUND - 218)) < 26;
+    if (!head && !(Math.abs(a.x - BOSS_X) < 38 && a.y > GROUND - 205 && a.y < GROUND)) return false;
+    const dmg = (head ? 8 : 4) * (a.pierce ? 2 : 1);
+    a.hit = true; boss.hp -= dmg; boss.hurt = 0.25;
+    floaters.push({ text: "-" + dmg + (head ? "!" : ""), x: a.x, y: a.y - 10, life: 1, color: head ? "#e8a317" : "#ffffff" });
+    snd.hit(head ? 5 : 2); burst(a.x, a.y, 8, "\u2022", ["#ff4060", "#ffd0d8"], 220, 18);
+    if (boss.phase === 1 && boss.hp <= 50) {
+      boss.phase = 2; boss.atk = null; boss.cd = 1.4; projs = [];
+      floaters.push({ text: "Her flurry quickens!", x: W / 2, y: 130, life: 2.2, color: "#ff4060" }); snd.boom();
+    }
+    if (boss.hp <= 0) { boss.hp = 0; boss.dead = true; projs = []; boss.atk = null; bossEndT = 3; snd.shatter(); }
+    return true;
+  }
+  const teleTime = k => k === "flurry" ? 0.8 : k === "rain" ? 1.1 : 0.9;
+  function pickAttack() {
+    const b = boss, opts = b.phase === 1 ? ["petals", "rain"] : ["petals", "rain", "flurry"];
+    b.atk = { k: opts[(Math.random() * opts.length) | 0], t: 0, n: 0, done: false };
+    if (b.atk.k === "rain") b.atk.xs = Array.from({ length: b.phase === 1 ? 4 : 6 }, () => 70 + Math.random() * 420);
+    snd.pop();
+  }
+  function runAttack(dt) {
+    const b = boss, a = b.atk, tele = teleTime(a.k);
+    a.t += dt;
+    if (a.t >= tele) {
+      if (a.k === "petals" && !a.done) {
+        a.done = true;
+        const n = b.phase === 1 ? 5 : 7, base = Math.atan2(BOW.y - 300, BOW.x - BOSS_X);
+        for (let i = 0; i < n; i++) { const ang = base + (i - (n - 1) / 2) * 0.16; projs.push({ k: "petal", x: BOSS_X - 40, y: 300, vx: Math.cos(ang) * 260, vy: Math.sin(ang) * 260, r: 12, life: 6 }); }
+        snd.shoot();
+      } else if (a.k === "rain" && !a.done) {
+        a.done = true; a.xs.forEach(x => projs.push({ k: "fall", x, y: -20, vy: 640, r: 20, life: 3 })); snd.shoot();
+      } else if (a.k === "flurry" && a.n < 3 && a.t >= tele + a.n * 0.45) {
+        a.n++; projs.push({ k: "wave", x: BOSS_X - 60, y: GROUND - 45, vx: -430, r: 22, life: 4 }); snd.shoot();
+      }
+    }
+    if (a.t > tele + (a.k === "flurry" ? 1.6 : 1.2)) { b.atk = null; b.cd = b.phase === 1 ? 2.2 : 1.5; }
+  }
+  function bossUpdate(dt) {
+    const b = boss;
+    bossClock += dt;
+    invT = Math.max(0, invT - dt); hurtT = Math.max(0, hurtT - dt); rollCd = Math.max(0, rollCd - dt); starT = Math.max(0, starT - dt);
+    b.hurt = Math.max(0, b.hurt - dt);
+    if (rollT > 0) { rollT -= dt; BOW.x += rollDir * 520 * dt; }
+    else if (!bossResult) BOW.x += ((bk.right ? 1 : 0) - (bk.left ? 1 : 0)) * 230 * dt;
+    BOW.x = clamp(BOW.x, 60, 470);
+    if (bossEndT > 0) { bossEndT -= dt; if (bossEndT <= 0) { if (b.dead) bossFinish(); else startBoss(); } return; }
+    if (!b.atk) { b.cd -= dt; if (b.cd <= 0) pickAttack(); } else runAttack(dt);
+    for (const p of projs) {
+      p.x += (p.vx || 0) * dt; p.y += (p.vy || 0) * dt; p.life -= dt;
+      if (p.dead) continue;
+      if (Math.abs(p.x - BOW.x) < p.r + 16 && p.y > BOW.y - 50 - p.r && p.y < GROUND + p.r) { p.dead = true; hurtPlayer(p.k === "wave" ? 24 : 12); }
+      else if (p.k !== "wave" && p.y > GROUND) { p.dead = true; burst(p.x, GROUND, 8, "\u2665", PINKS, 200, 14); }
+    }
+    projs = projs.filter(p => !p.dead && p.life > 0 && p.x > -60);
+  }
+
+  function drawBoss() {
+    const b = boss, x = BOSS_X, y = GROUND, s = Math.sin(bossClock * 2), tele = b.atk && b.atk.t < teleTime(b.atk.k);
+    ctx.save();
+    if (b.dead) { ctx.globalAlpha = Math.max(0, bossEndT / 3); ctx.translate(0, (3 - bossEndT) * 8); }
+    ctx.translate(b.hurt > 0 ? (Math.random() - 0.5) * 6 : 0, 0);
+    if (tele) {
+      const g = ctx.createRadialGradient(x, y - 130, 10, x, y - 130, 170);
+      g.addColorStop(0, "rgba(255,40,70,.55)"); g.addColorStop(1, "rgba(255,40,70,0)");
+      ctx.fillStyle = g; ctx.fillRect(x - 200, y - 330, 400, 400);
+    }
+    ctx.strokeStyle = "#c4283f"; ctx.lineWidth = 6; ctx.lineCap = "round";                    // long scarlet hair
+    for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(x + (i - 2) * 7, y - 232); ctx.quadraticCurveTo(x + 40 + i * 6 + s * 10, y - 190 + i * 12, x + 26 + i * 12 + s * 14, y - 90 + i * 8); ctx.stroke(); }
+    ctx.fillStyle = "#f2ece6"; ctx.beginPath(); ctx.moveTo(x - 20, y - 120); ctx.quadraticCurveTo(x - 70 + s * 6, y - 30, x - 62 + s * 10, y); ctx.lineTo(x + 56 + s * 10, y); ctx.quadraticCurveTo(x + 60 + s * 6, y - 40, x + 22, y - 120); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#a8203a"; ctx.beginPath(); ctx.moveTo(x - 30, y); ctx.lineTo(x - 62 + s * 10, y); ctx.quadraticCurveTo(x - 66 + s * 6, y - 40, x - 22, y - 118); ctx.lineTo(x - 8, y - 110); ctx.quadraticCurveTo(x - 36, y - 40, x - 30, y); ctx.fill();
+    ctx.fillStyle = "#8d94a0"; ctx.fillRect(x - 22, y - 190, 44, 78);                       // armour
+    ctx.fillStyle = "#c9a24e"; ctx.fillRect(x - 22, y - 190, 44, 6); ctx.fillRect(x - 6, y - 184, 12, 70);
+    const up = b.atk && b.atk.t < 0.9 ? 1 : 0;                                              // golden arm and the blade
+    ctx.strokeStyle = "#d9b44a"; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(x - 20, y - 180); ctx.lineTo(x - 52, y - 150 - up * 40); ctx.stroke();
+    ctx.strokeStyle = "#dfe6ee"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x - 52, y - 150 - up * 40); ctx.lineTo(x - 170, y - 100 - up * 120 + s * 6); ctx.stroke();
+    ctx.fillStyle = "#2a2230"; ctx.beginPath(); ctx.arc(x, y - 218, 20, 0, 7); ctx.fill();   // face in shadow
+    ctx.fillStyle = "#b8c0cc"; ctx.beginPath(); ctx.arc(x, y - 224, 21, Math.PI, 0); ctx.fill(); ctx.fillRect(x - 21, y - 224, 42, 8);
+    ctx.fillStyle = "#d9b44a";                                                              // winged helm
+    ctx.beginPath(); ctx.moveTo(x - 20, y - 226); ctx.lineTo(x - 58, y - 252); ctx.lineTo(x - 28, y - 214); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x + 20, y - 226); ctx.lineTo(x + 58, y - 252); ctx.lineTo(x + 28, y - 214); ctx.fill();
+    ctx.fillStyle = "#ffd0d8"; ctx.fillRect(x - 9, y - 218, 5, 2); ctx.fillRect(x + 4, y - 218, 5, 2);
+    if (tele) { ctx.fillStyle = "#ff4060"; ctx.font = "bold 40px Georgia"; ctx.textAlign = "center"; ctx.fillText("!", x, y - 270); }
+    ctx.restore();
+  }
+  function drawProjs() {
+    if (boss.atk && boss.atk.k === "rain" && boss.atk.t < teleTime("rain") + 0.8) {
+      for (const x of boss.atk.xs) { ctx.strokeStyle = "rgba(255,60,90,.8)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, GROUND + 6, 26, 8, 0, 0, 7); ctx.stroke(); ctx.fillStyle = "rgba(255,60,90,.25)"; ctx.fill(); }
+    }
+    for (const p of projs) {
+      if (p.k === "wave") { ctx.strokeStyle = "#ff3a5a"; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(p.x + 38, p.y, 46, 2.0, 4.28); ctx.stroke(); ctx.strokeStyle = "#ffe0e6"; ctx.lineWidth = 3; ctx.stroke(); }
+      else { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(bossClock * 6 + p.x * 0.05); ctx.fillStyle = "#d62d4a"; ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * 0.55, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#ff8aa0"; ctx.beginPath(); ctx.ellipse(-2, -1, p.r * 0.5, p.r * 0.25, 0, 0, 7); ctx.fill(); ctx.restore(); }
+    }
+  }
+  function drawBossUI() {
+    const b = boss, bx = W / 2 - 250;
+    ctx.textAlign = "center"; ctx.font = "bold 22px Georgia"; ctx.fillStyle = "#f3e6c4"; ctx.fillText("Lady Maelis, the Scarlet Blade", W / 2, 38);
+    ctx.fillStyle = "#1a0a10"; ctx.fillRect(bx, 48, 500, 18);
+    ctx.fillStyle = "#b3122e"; ctx.fillRect(bx + 2, 50, 496 * (b.hp / b.max), 14);
+    ctx.fillStyle = "rgba(255,255,255,.18)"; ctx.fillRect(bx + 2, 50, 496 * (b.hp / b.max), 5);
+    ctx.fillStyle = "#e7c27d"; ctx.fillRect(W / 2, 46, 2, 22); ctx.strokeStyle = "#e7c27d"; ctx.lineWidth = 2; ctx.strokeRect(bx, 48, 500, 18);
+    ctx.textAlign = "left"; ctx.font = "bold 16px Georgia"; ctx.fillStyle = "#ffffff"; ctx.fillText("Ysa", 14, 30);
+    ctx.fillStyle = "#1a1a1a"; ctx.fillRect(14, 36, 200, 16); ctx.fillStyle = plHP > 30 ? "#3fae4a" : "#d9422f"; ctx.fillRect(16, 38, 196 * (plHP / 100), 12);
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1; ctx.strokeRect(14, 36, 200, 16);
+    if (starT > 0) { ctx.fillStyle = "#ff9ec8"; ctx.font = "15px Georgia"; ctx.fillText("Starlight arrows " + Math.ceil(starT) + "s", 14, 74); }
+    ctx.textAlign = "center";
+    if (bossClock < 7) { ctx.font = "16px Georgia"; ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.fillText("A / D: move  \u00B7  Shift: dodge roll  \u00B7  F: lily bloom  \u00B7  aim and click to shoot", W / 2, 100); }
+    for (const f of floaters) { ctx.globalAlpha = Math.min(1, f.life * 1.5); ctx.fillStyle = f.color || "#c62828"; ctx.font = "bold 26px Georgia"; ctx.fillText(f.text, f.x, f.y); }
+    ctx.globalAlpha = 1;
+    if (hurtT > 0) { ctx.fillStyle = "rgba(200,20,40," + 0.35 * (hurtT / 0.35) + ")"; ctx.fillRect(0, 0, W, H); }
+    const msg = b.dead ? "THE SCARLET BLADE FALLS" : bossResult === "lose" ? "YOU FELL\u2026" : "";
+    if (msg) { ctx.font = "bold 54px Georgia"; ctx.fillStyle = b.dead ? "#e7c27d" : "#d9422f"; ctx.fillText(msg, W / 2, 280); }
+  }
+  const kmap = { a: "left", arrowleft: "left", d: "right", arrowright: "right" };
+  addEventListener("keydown", e => {
+    if (!bossOn) return;
+    const k = e.key.toLowerCase();
+    if (kmap[k]) { bk[kmap[k]] = true; e.preventDefault(); }
+    if (k === "shift" || k === "s" || k === "arrowdown") { doRoll(); e.preventDefault(); }
+    if (k === "f") doBloom();
+  });
+  addEventListener("keyup", e => { const k = e.key.toLowerCase(); if (kmap[k]) bk[kmap[k]] = false; });
+  bossCtl.querySelectorAll("button").forEach(btn => {
+    const k = btn.dataset.k;
+    btn.addEventListener("pointerdown", e => { e.preventDefault(); if (k === "roll") doRoll(); else if (k === "bloom") doBloom(); else bk[k] = true; });
+    ["pointerup", "pointerleave", "pointercancel"].forEach(ev => btn.addEventListener(ev, () => { if (k === "left" || k === "right") bk[k] = false; }));
+  });
+
   // A miss costs one point (the score never goes below 0)
   function onMiss(x, y) {
-    if (state !== "play") return;
+    if (state !== "play" || bossOn) return;
     const lost = hits > 0;
     if (lost) hits--;
     missFlash = 1;
@@ -2114,6 +2337,7 @@
     // The moment hangs: everything freezes right after the last hit
     if (state === "won" && !shattered && winT < 0.5) { winT += dt; return; }
     time += dt;
+    if (bossOn) bossUpdate(dt);
     for (const c of clouds) { c.x += c.v * dt; if (c.x > W + 120) c.x = -120; }
     if (target.moving) target.y = 250 + 135 * Math.sin(time * 1.15);
     target.pulse = Math.max(0, target.pulse - dt * 3);
@@ -2130,8 +2354,9 @@
         a.x += a.vx * h;
         a.y += a.vy * h;
         a.angle = Math.atan2(a.vy, a.vx);
-        if (state === "play" && Math.hypot(a.x - TARGET_X, a.y - target.y) < TARGET_R) {
-          onHit(a); removed = true;
+        if (bossOn ? bossArrow(a) : state === "play" && Math.hypot(a.x - TARGET_X, a.y - target.y) < TARGET_R) {
+          if (!bossOn) onHit(a);
+          removed = !bossOn || !a.pierce;
         } else if (a.y >= GROUND) {
           groundArrows.push({ x: a.x, y: GROUND, angle: a.angle, life: 2 });
           burst(a.x, GROUND, 6, "\u2022", ["#6b4a2b", "#3f7a2a"], 120, 16);
@@ -2323,10 +2548,16 @@
     ctx.fillRect(0, GROUND, W, 5);
 
     for (const g of groundArrows) drawArrow(g.x, g.y + 2, g.angle, 46, Math.min(1, g.life * 2));
-    drawTarget();
+    if (bossOn) { ctx.fillStyle = "rgba(90,10,30,.4)"; ctx.fillRect(0, 0, W, GROUND); drawBoss(); } else drawTarget();
     if (state === "play" && started) drawTrajectory();
+    if (rollT > 0 || invT > 0) ctx.globalAlpha = rollT > 0 ? 0.4 : 0.6 + 0.4 * Math.sin(time * 40);
     drawBow(aimInfo().angle);
-    for (const a of arrows) drawArrow(a.x, a.y, a.angle, 46, 1);
+    ctx.globalAlpha = 1;
+    for (const a of arrows) {
+      if (a.pierce) { ctx.fillStyle = "rgba(255,150,200,.45)"; ctx.beginPath(); ctx.arc(a.x, a.y, 10, 0, 7); ctx.fill(); }
+      drawArrow(a.x, a.y, a.angle, 46, 1);
+    }
+    if (bossOn) { drawProjs(); drawBossUI(); return; }
 
     // HUD
     ctx.fillStyle = "rgba(255,255,255,.85)";
