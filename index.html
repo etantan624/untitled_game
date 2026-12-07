@@ -57,6 +57,16 @@
   }
   #bossCtl button:active { background: rgba(214, 58, 138, .7); }
 
+  .gate {
+    position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; justify-items: center; gap: 8px;
+    background: rgba(6, 18, 12, .9); color: #fff6e0; font-family: Georgia, serif; cursor: pointer; transition: opacity .6s;
+  }
+  .gate.hide { opacity: 0; pointer-events: none; }
+  .gate-text { font-size: clamp(22px, 4vw, 44px); animation: gatePulse 1.8s ease-in-out infinite; }
+  .gate small { font-size: clamp(12px, 1.8vw, 18px); color: #cfe3c0; }
+  @keyframes gatePulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .gate-text { animation: none; } }
+
   /* ---------- Start screen ---------- */
   .title {
     position: absolute;
@@ -274,13 +284,13 @@
 <div class="wrap">
   <canvas id="game" aria-label="Archery game: aim with the pointer and click to shoot the target"></canvas>
   <canvas id="rpg" aria-label="Village adventure: move with the arrow keys or WASD, or touch and hold"></canvas>
+  <div id="gate" class="gate" role="button" tabindex="0" aria-label="Tap to begin"><div class="gate-text">&#9834; Tap to begin</div><small>sound on</small></div>
   <div id="title" class="title">
     <div class="title-card">
       <div class="title-icon" aria-hidden="true">&#127993;</div>
       <h1 id="titleText"></h1>
       <p id="titleSub"></p>
       <button class="btn play" id="playBtn">&#9654; Play</button>
-      <small id="musicHint" style="display:none">\u266A Tap anywhere on the screen to start the music</small>
       <small>Move: WASD / arrows, or touch and hold &middot; Interact: E, Space or the E button</small>
     </div>
   </div>
@@ -320,40 +330,36 @@
 <script>
   // ============ EDIT THESE ============
   const HITS_NEEDED   = 5;
-  const MESSAGE_TITLE = "Hi Crusxh >_<";
-  const MESSAGE_TEXT  = "";
+  const MESSAGE_TITLE = "Bullseye!";
+  const MESSAGE_TEXT  = "Five for five. There's something I want you to read.";
 
   const TITLE_TEXT = "A Little Valley Tale";
-  const TITLE_SUB  = "";
+  const TITLE_SUB  = "Follow Ysa through the village, help a farmer, find a flower that blooms under the stars, and answer one last challenge.";
 
-  const LETTER_TITLE = "To Yesha Camachowsss";
+  const LETTER_TITLE = "My dearest,";
   const LETTER_BODY = [
-     "So uhmm, hi pooo sooo I guess you've noticed or nahalata mo sakin to hehe and yesss I have a crush on youuuu its very big like dinosaur big. rauwr.",
-    "Anyways, jokes aside I actually have a crush on you po like very big, and sa totoo lang bihira lang ako magka gusto kaya eto ako nga baliw na baliw sayooo at partida kahit crush ko palang loyal na agad ako kahit umabot pa ng taon man yan.",
-    "Also I want to know you better po hehe. Actually sabi ko sa sarili ko inde muna ako magkakagusto sa ibang tao pero simula nung nakaka encounter kita unti-unti rin nagbabago ung desisyon ko.",
-    "then nahihiya talaga ako kasi its my first time na umamin sa ibang tao, kahit nga ako di makapaniwala na ginagawa ko to ngayon eh.",
-    "and siguro to you, random na tao lang ako na biglang nagkagusto sayo, ikaw kasi!! ang ganda ganda moooowwssss WHAHHAHA and alam ko na wala man akong chance sayo pero ang laki ng chance mo sakin😝😝😝 actually ewan kung may chance ako sayo and sana meron hehe.",
-    "Siguro kung iniisip mo ngayon no I don't want your commitment agad kasi we don't know each other that much pa and we are still students and priority parin ang makapagaral and this is just my way of showing my affection and to express my feelings for youuu kasi kung iisipin mo nga naman its hard to be in a relationship ngayon.",
-    "and just to be clear po, I'm not saying na ayaw ko ng commitment or anything like that. I just don't want us to rush into something we're not entirely ready for. I want to take things slowly, get to know you better, and see where this goes. If things work out between us, then I'd genuinely be happy to see where we could go. I just want us to enjoy getting to know each other without putting too much pressure on ourselves hehe."
+    "I wasn't sure how to say this out loud, so I turned it into a game. If you're reading this, you hit the target five times, and honestly, you hit it long before that.",
+    "You make ordinary days feel lighter. Your laugh, the way you listen, the little things you do without noticing \u2014 they matter to me more than I usually say.",
+    "Thank you for being you. I'm lucky to know you, and I hope this made you smile."
   ];
-  const LETTER_SIGN = "Always yours,\nAshhhh";
+  const LETTER_SIGN = "Always yours,\nYour name here";
 
   // ---- Sound ----
   // Music and sound effects are made by the browser, so no audio files are needed.
   // To use your own songs instead, put the files next to this HTML file and type their names:
   // Each place in the game has its own slot. Leave a slot as "" to use the built-in music there.
-  const TITLE_MUSIC_FILE  = "";   // splash screen (the start screen), e.g. "splash.mp3"
-  const MAIN_MUSIC_FILE   = "";   // main theme: the town (village, tavern, alchemist’s hut, Aries’s house)
-  const MEADOW_MUSIC_FILE = "";   // the meadow (catching fireflies)
-  const FARM_MUSIC_FILE   = "";   // the farm and its shed
-  const FISH_MUSIC_FILE   = "";   // the pier (fishing)
-  const BREW_MUSIC_FILE   = "";   // the potion table (brewing)
-  const STAR_MUSIC_FILE   = "";   // the Whispering Woods (stargazing)
-  const BOSS_MUSIC_FILE   = "";   // the boss fight
+  const TITLE_MUSIC_FILE  = "stardew-valley-overture.mp3";   // splash screen (the start screen), e.g. "splash.mp3"
+  const MAIN_MUSIC_FILE   = "summer.mp3";   // main theme: the town (village, tavern, alchemist’s hut, Aries’s house)
+  const MEADOW_MUSIC_FILE = "misty-mountain.mp3";   // the meadow (catching fireflies)
+  const FARM_MUSIC_FILE   = "pelican-town.mp3";   // the farm and its shed
+  const FISH_MUSIC_FILE   = "roslit-bay.mp3";   // the pier (fishing)
+  const BREW_MUSIC_FILE   = "take-five.mp3";   // the potion table (brewing)
+  const STAR_MUSIC_FILE   = "dance-of-the-moonlight-jellies.mp3";   // the Whispering Woods (stargazing)
+  const BOSS_MUSIC_FILE   = "zoltraak.mp3";   // the boss fight
   const GAME_MUSIC_FILE   = "";   // the archery duel (also plays anywhere whose own slot is empty)
   const LOVE_MUSIC_FILE   = "";   // after the glass shatters, during the message card
-  const LETTER_MUSIC_FILE = "pwede-ka-ba.mp3";      // starts when "Read the letter" is pressed
-  const FINALE_MUSIC_FILE = "it-might-be-you.mp3";  // starts when "One last thing" is pressed
+  const LETTER_MUSIC_FILE = "it-might-be-you.mp3";      // starts when "Read the letter" is pressed
+  const FINALE_MUSIC_FILE = "pwede-ka-ba.mp3";  // starts when "One last thing" is pressed
   // (put your audio files in the same folder as this HTML file)
   const MUSIC_VOLUME = 0.5;     // 0 to 1
   const SFX_VOLUME   = 0.8;     // 0 to 1
@@ -450,6 +456,8 @@
       }
       if (ac.state !== "running") ac.resume();
       if (pending !== cur) applyMusic(pending, 1.5);
+      const song = files[cur];                         // a song the browser blocked earlier can start now
+      if (song && song.paused) song.play().catch(() => {});
     }
 
     // ----- music -----
@@ -589,6 +597,7 @@
 
     return {
       init,
+      running: () => !!ac && ac.state === "running",
       music: (m, fade = 1.5) => { if (ac && m === cur) return; applyMusic(m, fade); },
       setMuted(v) {
         muted = v;
@@ -697,6 +706,16 @@
   ["pointerdown", "pointerup", "click", "touchend", "keydown"].forEach(ev =>
     document.addEventListener(ev, () => snd.init(), true));
 
+  // Start screen: browsers only allow sound after a tap, so a "tap to begin" screen comes first
+  // (it is skipped when the browser already allows sound). The first tap starts the splash-screen music.
+  const gate = document.getElementById("gate");
+  snd.init();
+  setTimeout(() => { if (snd.running()) gate.style.display = "none"; }, 300);
+  ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => {
+    gate.classList.add("hide");
+    setTimeout(() => { gate.style.display = "none"; }, 700);
+  }, { once: true }));
+
   const muteBtn = document.getElementById("muteBtn");
   muteBtn.addEventListener("click", () => {
     const m = muteBtn.getAttribute("aria-pressed") !== "true";
@@ -802,9 +821,6 @@
     snd.music("game", 1.5);
     snd.start();
   }
-  const musicHint = document.getElementById("musicHint");
-  if (TITLE_MUSIC_FILE) musicHint.style.display = "block";
-  document.addEventListener("pointerdown", () => { musicHint.style.display = "none"; }, { once: true, capture: true });
   playBtn.addEventListener("click", startGame);
   playBtn.focus({ preventScroll: true });
 
@@ -838,13 +854,13 @@
     const POEM = ["Blush-pink petals, soft and sweet,", "Where sleepy stars and moonbeams meet.", "Hold it close and make a wish\u2014", "A little bloom of pure bliss!"];
 
     const TREES = {
-      village: [[262, 38], [304, 98], [46, 72], [444, 238], [320, 248], [100, 240], [468, 118]],
+      village: [[262, 38], [304, 98], [46, 72], [444, 238], [410, 250], [100, 240], [468, 118]],
       farm: [[430, 200], [400, 238], [300, 232]],
       forest: [[30, 30], [80, 60], [130, 28], [180, 50], [300, 30], [360, 56], [420, 34], [450, 90], [30, 110], [60, 170], [30, 230], [110, 240], [400, 220], [450, 160], [300, 236], [200, 230], [70, 100]]
     };
     const treeSol = k => TREES[k].map(([x, y]) => [x - 5, y - 3, 10, 6]);
     const SOL = {
-      village: [[20, 142, 92, 58], [126, 214, 52, 38], [318, 38, 146, 100], [106, 36, 78, 58], [212, 84, 28, 24], [122, 190, 52, 16], [304, 190, 56, 16], [366, 190, 56, 16], [128, 132, 30, 6], ...treeSol("village")],
+      village: [[20, 142, 92, 58], [322, 214, 58, 44], [318, 38, 146, 100], [106, 36, 78, 58], [212, 84, 28, 24], [122, 190, 52, 16], [304, 190, 56, 16], [366, 190, 56, 16], [128, 132, 30, 6], ...treeSol("village")],
       farm: [[330, 30, 120, 86], [294, 150, 12, 14], [20, 40, 34, 232], [226, 36, 68, 46], ...treeSol("farm")],
       tavern: [[0, 0, 480, 46], [30, 56, 230, 22], [70, 140, 44, 26], [190, 160, 44, 26], [320, 134, 44, 26], [76, 130, 12, 6], [196, 150, 12, 6], [346, 124, 12, 6]],
       forest: [[100, 140, 90, 50], ...treeSol("forest")],
@@ -892,7 +908,7 @@
 
     // ----- wild and wandering animals -----
     const ANIM = {
-      village: [{ k: "cat", x: 70, y: 232 }, { k: "dog", x: 340, y: 236 }, { k: "chick", x: 250, y: 232 }],
+      village: [{ k: "cat", x: 70, y: 232 }, { k: "dog", x: 268, y: 242 }, { k: "chick", x: 250, y: 232 }],
       farm: [{ k: "chick", x: 96, y: 120 }, { k: "chick", x: 104, y: 150 }, { k: "chick", x: 92, y: 182 }],
       meadow: [{ k: "rabbit", x: 120, y: 150 }, { k: "rabbit", x: 360, y: 190 }, { k: "deer", x: 400, y: 100 }],
       forest: [{ k: "rabbit", x: 250, y: 120 }, { k: "rabbit", x: 420, y: 150 }, { k: "deer", x: 420, y: 196 }, { k: "fox", x: 60, y: 210 }]
@@ -1080,7 +1096,7 @@
       [J, "The feast is tomorrow night and the whole town needs fish. They bite best at dawn \u2014 and I could use another pair of hands."],
       [J, "Go home and get some rest. Meet me at the pier at first light!"]
     ], () => { early = 1; tod = "eve"; note("Quest: help Jeroa fish for the feast", 3.5); snd.start(); })
-      : say([[J, "Rest up, Ysa. Dawn comes early!"]]);
+      : say([[J, "Rest up, Ysa. Dawn comes early! Your house is just over there."]]);
     const jeroaPier = () => {
       if (early >= 4) { say([[J, "Thanks to you the feast will have fish aplenty!"]]); return; }
       say(early === 2
@@ -1136,14 +1152,18 @@
       ], () => { ar = 3; spawn("spark", 480, 270, 50); snd.chime(); note("Quest complete: fireflies for Aries. The south road is open!", 4); });
       else say([[A, "The fireflies are dancing all around my room! Good luck stargazing, Ysa!"]]);
     };
+    let ariesCalled = false;
     const blockSouth = () => {
-      P.y = 244; tgt = null; hold = false;
-      if (ar === 0) say([["Aries", "Ysa! Ysa! Wait up!"], ["Aries", "You\u2019re going stargazing, aren\u2019t you? Please stop by my house first! I have something to ask you."]]);
-      else say([["Ysa", ar === 1 ? "I promised Aries some fireflies. They glow in the meadow, northwest of town." : "I should bring the fireflies back to Aries first."]]);
+      P.y = 240; tgt = null; hold = false;
+      while (hits(P.x, P.y) && P.y > 160) P.y -= 4;      // never push her into a wall
+      if (ar === 0 && !ariesCalled) {
+        ariesCalled = true;
+        say([["Aries", "Ysa! Ysa! Wait up!"], ["Aries", "You\u2019re going stargazing, aren\u2019t you? Please stop by my house first! It\u2019s right here, east of the road. I have something to ask you."]]);
+      } else note(ar === 0 ? "Aries is waving from the house just east of the south road." : ar === 1 ? "Catch fireflies in the meadow for Aries first." : "Bring the fireflies back to Aries first.", 2.6);
     };
     const ariesZones = () => [
       npcZ(ARIES, "Talk", ariesTalk),
-      { x: 216, y: 256, w: 48, h: 12, auto: 1, go: ["village", 190, 258] }
+      { x: 216, y: 256, w: 48, h: 12, auto: 1, go: ["village", 296, 246] }
     ];
     const vis = n => !(n.id === "jeroa" && early >= 2) && !(n.id === "brann" && early < 4);
     const chat = n => () => say(n.lines.map(l => [n.name, l]));
@@ -1165,8 +1185,12 @@
     // ----- music for each place (falls back to the archery/built-in music when a slot is empty) -----
     const SLOT = { main: MAIN_MUSIC_FILE, meadow: MEADOW_MUSIC_FILE, farm: FARM_MUSIC_FILE, fish: FISH_MUSIC_FILE, brew: BREW_MUSIC_FILE, star: STAR_MUSIC_FILE };
     const SCENE_SLOT = { village: "main", tavern: "main", hut: "main", ariesHome: "main", farm: "farm", shed: "farm", pier: "fish", meadow: "meadow", forest: "star" };
-    const sceneMusic = () => { const k = mini && mini.k === "mix" ? "brew" : SCENE_SLOT[scene]; snd.music(SLOT[k] ? k : "game", 1.5); };
-    let lastScene = null, lastMini = null;
+    const sceneMusic = () => {
+      let k = mini && mini.k === "mix" ? "brew" : SCENE_SLOT[scene];
+      if (k === "main" && night) k = "star";          // the main theme is only for the town in the daytime
+      snd.music(SLOT[k] ? k : "game", 1.5);
+    };
+    let lastScene = null, lastMini = null, lastNight = null;
 
     // ----- story -----
     const goal = () => early < DONE ? EGOAL() : [
@@ -1214,7 +1238,7 @@
       ["Quest Board", "Help wanted: Farmer Bram needs a hand with his crops. Reward: a telescope."],
       ["Quest Board", "Also posted: \u201CSlime culling, 3 silver.\u201D \u201CLost cat. Reward: fish.\u201D"]
     ]);
-    const stage4Goal = () => ar === 0 ? "Night has fallen. Before you stargaze, stop by Aries\u2019s house, southwest of the square."
+    const stage4Goal = () => ar === 0 ? "Night has fallen. Before you stargaze, stop by Aries\u2019s house, just east of the south road."
       : ar === 1 ? "Catch fireflies in the meadow, northwest of town (" + ffN + "/" + FF_GOAL + ")."
       : ar === 2 ? "Bring the jar of fireflies back to Aries\u2019s house."
       : "Head south to the Whispering Woods and use your telescope to find the stargazing lily. It only blooms at night.";
@@ -1248,11 +1272,11 @@
       cut = null; scene = "village"; P.x = 240; P.y = 244; stage = 6; tgt = null;
     }, 0.3, "", () => say([["Ysa", "What a night\u2026 Time to head home and rest until morning."]]));
     const home = () => {
-      if (early === 1) { fadeThen(() => { early = 2; tod = "dawn"; scene = "village"; P.x = 70; P.y = 222; tgt = null; }, 1.8, "zzz\u2026", () => note("Early morning \u2014 the pier is east of town", 4)); return; }
-      if (early === 6) { fadeThen(() => { early = 7; tod = "day"; scene = "village"; P.x = 70; P.y = 222; tgt = null; }, 1.8, "zzz\u2026", () => note("A new day begins \u2014 the feast is almost here", 4)); return; }
+      if (early === 1) { fadeThen(() => { early = 2; tod = "dawn"; scene = "village"; P.x = 70; P.y = 222; tgt = null; }, 1.8, "Zzz\u2026", () => note("Early morning \u2014 the pier is east of town", 4)); return; }
+      if (early === 6) { fadeThen(() => { early = 7; tod = "day"; scene = "village"; P.x = 70; P.y = 222; tgt = null; }, 1.8, "Zzz\u2026", () => note("A new day begins \u2014 the feast is almost here", 4)); return; }
       if (stage === 6) fadeThen(() => {
         night = false; stage = 7; scene = "village"; P.x = 70; P.y = 222; tgt = null;
-      }, 2, "zzz\u2026", () => { note("A new day begins\u2026 but the sky is scarlet", 3.2); say([
+      }, 2, "Zzz\u2026", () => { note("A new day begins\u2026 but the sky is scarlet", 3.2); say([
         ["Ysa", "The sky has turned red\u2026 something is waiting in the square."],
         ["Lady Maelis", "Stop, little archer. Sir Aldric guards the northern road \u2014 and I guard Sir Aldric."],
         ["Lady Maelis", "None pass who cannot pierce my flurry. Come. Let the petals fall."],
@@ -1272,7 +1296,7 @@
         { x: 24, y: 0, w: 70, h: 24, auto: 1, go: ["meadow", 240, 246] },
         ...vZones(),
         { x: 196, y: 0, w: 60, h: 10, auto: 1, go: ["farm", 230, 248] },
-        { x: 138, y: 252, w: 28, h: 12, auto: 1, go: ["ariesHome", 240, 236] },
+        { x: 304, y: 236, w: 20, h: 22, auto: 1, go: ["ariesHome", 240, 236] },
         { x: 180, y: 262, w: 120, h: 8, auto: 1, ...(stage === 4 && ar < 3 ? { block: blockSouth } : { go: ["forest", 240, 22] }) }
       ];
       if (scene === "farm") return [
@@ -1374,7 +1398,7 @@
       if (toast) { toast.t -= dt; if (toast.t <= 0) toast = null; }
       if (talk) talk.c += dt * 45;
       if (mini) (mini.k === "fish" ? fishStep : mixStep)(dt);
-      if (scene !== lastScene || (mini ? mini.k : null) !== lastMini) { lastScene = scene; lastMini = mini ? mini.k : null; sceneMusic(); }
+      if (scene !== lastScene || (mini ? mini.k : null) !== lastMini || night !== lastNight) { lastScene = scene; lastMini = mini ? mini.k : null; lastNight = night; sceneMusic(); }
       if (scene === "meadow" && !busy()) ffStep(dt);
       animals(dt);
       for (const q of fxp) { q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 0.98; q.l -= q.d * dt; if (q.k === "smoke") q.s += 30 * dt; }
@@ -1596,7 +1620,8 @@
         for (let i = 0; i < 6; i++) O(k === 0 ? ["#d9534f", "#f2c94c", "#8bc34a"][i % 3] : k === 1 ? "#d9a75c" : ["#9a6bd1", "#6bc1d1"][i % 2], sx + 6 + i * 8, 193, 3);
       });
       R("#d9bc86", 20, 6, 190, 18); R("#6b4423", 62, 26, 3, 12); R("#8b5e34", 42, 24, 44, 11); T("\u2190 MEADOW", 64, 32, "bold 6px Georgia", "#ffe9b0", "center");
-      bld(126, 214, 52, 38, "#d9b27a", "#4a7ab8"); R("#4a2a12", 142, 236, 16, 16); R(night ? "#ffd36b" : "#9be8ff", 130, 236, 10, 8); R(night ? "#ffd36b" : "#9be8ff", 164, 236, 10, 8);
+      bld(322, 214, 58, 44, "#d9b27a", "#4a7ab8"); R("#4a2a12", 322, 238, 7, 18); R("#ffd36b", 325, 247, 1, 2); R("#8b6b3a", 312, 254, 10, 3);
+      R(night ? "#ffd36b" : "#9be8ff", 342, 238, 10, 8); R(night ? "#ffd36b" : "#9be8ff", 360, 238, 10, 8);
       R("#6b4423", 130, 134, 28, 4); R("#6b4423", 132, 138, 3, 5); R("#6b4423", 153, 138, 3, 5);
       R("#6b4423", 452, 160, 3, 14); R("#8b5e34", 434, 150, 38, 12); R("#a87445", 434, 150, 38, 2); T("PIER \u2192", 453, 159, "bold 7px Georgia", "#ffe9b0", "center");
     }
