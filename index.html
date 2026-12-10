@@ -330,15 +330,15 @@
 <script>
   // ============ EDIT THESE ============
   const HITS_NEEDED   = 5;
-  const MESSAGE_TITLE = "Bullseye!";
-  const MESSAGE_TEXT  = "Five for five. There's something I want you to read.";
+  const MESSAGE_TITLE = "Hi Crush >_<";
+  const MESSAGE_TEXT  = "";
 
   const TITLE_TEXT = "A Little Valley Tale";
   const TITLE_SUB  = "Follow Ysa through the village, help a farmer, find a flower that blooms under the stars, and answer one last challenge.";
 
-  const LETTER_TITLE = "To Yesha Camachowsss";
+  const LETTER_TITLE = "To Yesha Camachowssss,";
   const LETTER_BODY = [
-  "so uhm, hi pooo so I guess you've noticed or nahahalata mo sakin to hehe. yesss poo I have a crush on youuuuu, and its very big. like dinosaur big. rauwr.",
+    "so uhm, hi pooo so I guess you've noticed or nahahalata mo sakin to hehe. yesss poo I have a crush on youuuuu, and its very big. like dinosaur big. rauwr.",
   "Anyways, jokes aside I actually have a crush on you po like very big and sa totoo lang bihira lang ako magkagusto sa isang tao kaya eto ako ngayon baliw na baliw sayoooo.",
   "Also I want to know you better po hehe. Actually sabi ko sa sarili ko inde muna ako magkakagusto pero simula nung nakakaencounter kita unti-unti rin nagbabago ung decision ko.",
   "then nahihiya talaga akoooo, kasi its my first time na umamin sa ibang tao, kahit nga ako di makapaniwala na ginagawa ko to ngayon eh like legit.",
@@ -347,7 +347,7 @@
   "and just to be clear po, I'm not saying na ayaw ko ng commitment or anything like that. I just don't want to rush into something we're not entirely ready for. I want to take things slowly, get to know you better, and see where this goes. If things work out between us, then I'd genuinely be happy to see where we could go. I just want us to enjoy getting to know each other without putting too much pressure on ourselves hehe."
 
  ];
-  const LETTER_SIGN = "Always yours,\nAshhhhh";
+  const LETTER_SIGN = "Always yours,\nYour name here";
 
   // ---- Sound ----
   // Music and sound effects are made by the browser, so no audio files are needed.
@@ -360,6 +360,7 @@
   const FISH_MUSIC_FILE   = "roslit-bay.mp3";   // the pier (fishing)
   const BREW_MUSIC_FILE   = "take-five.mp3";   // the potion table (brewing)
   const STAR_MUSIC_FILE   = "dance-of-the-moonlight-jellies.mp3";   // the Whispering Woods (stargazing)
+  const FEAST_MUSIC_FILE  = "";   // the Feast Day banquet
   const BOSS_MUSIC_FILE   = "zoltraak.mp3";   // the boss fight
   const GAME_MUSIC_FILE   = "";   // the archery duel (also plays anywhere whose own slot is empty)
   const LOVE_MUSIC_FILE   = "";   // after the glass shatters, during the message card
@@ -401,7 +402,7 @@
     let muted = false, pending = "title", cur = "off", mode = "off", timer = 0, nextT = 0, step = 0;
     const files = {};
     const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
-    const FILE_FOR = { title: TITLE_MUSIC_FILE, main: MAIN_MUSIC_FILE, meadow: MEADOW_MUSIC_FILE, farm: FARM_MUSIC_FILE, fish: FISH_MUSIC_FILE, brew: BREW_MUSIC_FILE, star: STAR_MUSIC_FILE,
+    const FILE_FOR = { title: TITLE_MUSIC_FILE, main: MAIN_MUSIC_FILE, meadow: MEADOW_MUSIC_FILE, farm: FARM_MUSIC_FILE, fish: FISH_MUSIC_FILE, brew: BREW_MUSIC_FILE, star: STAR_MUSIC_FILE, feast: FEAST_MUSIC_FILE,
       game: GAME_MUSIC_FILE, love: LOVE_MUSIC_FILE, boss: BOSS_MUSIC_FILE, letter: LETTER_MUSIC_FILE, finale: FINALE_MUSIC_FILE };
     const synthFor = m => m === "boss" ? "boss" : ["love", "letter", "finale"].includes(m) ? "love" : "game";
 
@@ -872,6 +873,7 @@
       hut: [[0, 0, 480, 46], [186, 106, 108, 40], [330, 122, 12, 6], [22, 98, 28, 32], [428, 98, 28, 32]],
       pier: [[84, 0, 256, 126], [340, 0, 140, 116], [84, 150, 256, 120], [340, 160, 140, 110], [392, 116, 88, 44]],
       shed: [[0, 0, 480, 50], [30, 70, 40, 60], [400, 80, 50, 60]],
+      feast: [[130, 54, 220, 28], [60, 118, 160, 24], [260, 118, 160, 24], [228, 202, 24, 14]],
       ariesHome: [[0, 0, 480, 50], [30, 60, 64, 52], [330, 130, 50, 30], [380, 60, 60, 30]],
       meadow: [[35, 87, 10, 6], [435, 107, 10, 6], [55, 227, 10, 6], [415, 227, 10, 6], [0, 0, 480, 24]]
     };
@@ -1187,9 +1189,46 @@
       { x: 0, y: 110, w: 6, h: 70, auto: 1, go: ["village", 462, 204] }
     ];
 
+    // ----- Feast Day: the whole town gathers, with a toast and fireworks -----
+    const feastOn = () => early >= 7 && !feastDone;
+    const FEAST_NPC = [
+      { ...BRANN, id: "brann", x: 240, y: 56 }, { name: "Fenn", x: 190, y: 56, body: "#5a3a9a", hair: "#dddddd" }, { name: "Jeroa", x: 290, y: 56, body: "#2f6f9f", hair: "#3a2a1a", hat: "cap" },
+      { name: "Odo", x: 90, y: 118, body: "#e8e0d0", hair: "#555555", hat: "cap2" }, { name: "Marta", x: 150, y: 150, body: "#c75a8a", hair: "#6b3a1a" },
+      { name: "Lina", x: 110, y: 150, body: "#d96a6a", hair: "#7a3a1a", long: 1 }, { name: "Grandpa Tomas", x: 340, y: 118, body: "#6b7a8a", hair: "#e8e8e8" },
+      { name: "Ina", x: 380, y: 150, body: "#7a5ac2", hair: "#222222" }, { name: "Aries", x: 300, y: 152, body: "#e0a030", hair: "#5a3a1a", kid: 1 }
+    ];
+    const FEAST_LINES = {
+      Fenn: ["The potion punch is sparkling just right. Not one POOF all evening!"], Jeroa: ["Not a single fish left on the table. Thanks to you, Ysa!"],
+      Odo: ["Warm bread for everyone! Brann, no more shouting at my loaves."], Marta: ["Apples and plums for dessert. Take as many as you like!"],
+      Lina: ["Did you make a wish at the fountain? Tonight is the night for it."], "Grandpa Tomas": ["Ahh\u2026 I remember feasts like this one. Fireworks and all."],
+      Ina: ["The lanterns are lovely, aren\u2019t they? I made the charms myself."], Aries: ["Mama says the fireflies come out after the feast. Will you stop by my house later, Ysa?"]
+    };
+    const brannToast = () => {
+      if (feastDone) { say([["Brann", "What a feast! Get some rest soon, Ysa. You\u2019ve earned it."]]); return; }
+      if (feastShow > 0) return;
+      say([
+        ["Brann", "Friends! Neighbours! Tonight, we feast!"],
+        ["Brann", "Fresh fish from the pier, brewed potions from the hut, and a harvest watered at last."],
+        ["Brann", "None of it would be here without our Ysa. To Ysa!"],
+        ["Everyone", "To Ysa!"]
+      ], () => { feastShow = 10; snd.chime(); note("Happy Feast Day!", 3.5); });
+    };
+    const feastZones = () => [
+      ...FEAST_NPC.map(n => { const use = n.id === "brann" ? brannToast : () => say(FEAST_LINES[n.name].map(l => [n.name, l])); return n.y < 70 ? { x: n.x - 24, y: 40, w: 48, h: 62, label: "Talk", use } : npcZ(n, "Talk", use); }),
+      { x: 216, y: 256, w: 48, h: 12, auto: 1, ...(feastDone ? { go: ["village", 262, 160] } : { block: () => { P.y = 238; tgt = null; hold = false; note("Not yet \u2014 the toast is about to begin!", 2.4); } }) }
+    ];
+    function feastStep(dt) {
+      if (feastShow > 0) {
+        feastShow -= dt;
+        if (Math.random() < dt * 2.4) wpSpawn("rocket", 60 + Math.random() * 360, 272, { vx: (Math.random() - 0.5) * 12, vy: -150 - Math.random() * 40, ty: 30 + Math.random() * 70, d: 0.01, c: ["#ff4060", "#ffd36b", "#6bc1ff", "#b27aff", "#6bff9a", "#ff9ec8"][(Math.random() * 6) | 0] });
+        if (feastShow <= 0) say([["Ysa", "What a wonderful night\u2026"]], () => { feastDone = true; night = true; tod = "day"; note("Night falls over the valley\u2026", 3.2); });
+      }
+      if (scene === "village" && stage === 4 && !feastDone && !busy() && !talk) { note("The feast has begun!", 3); go("feast", 240, 236); }
+    }
+
     // ----- music for each place (falls back to the archery/built-in music when a slot is empty) -----
-    const SLOT = { main: MAIN_MUSIC_FILE, meadow: MEADOW_MUSIC_FILE, farm: FARM_MUSIC_FILE, fish: FISH_MUSIC_FILE, brew: BREW_MUSIC_FILE, star: STAR_MUSIC_FILE };
-    const SCENE_SLOT = { village: "main", tavern: "main", hut: "main", ariesHome: "main", farm: "farm", shed: "farm", pier: "fish", meadow: "meadow", forest: "star" };
+    const SLOT = { main: MAIN_MUSIC_FILE, meadow: MEADOW_MUSIC_FILE, farm: FARM_MUSIC_FILE, fish: FISH_MUSIC_FILE, brew: BREW_MUSIC_FILE, star: STAR_MUSIC_FILE, feast: FEAST_MUSIC_FILE };
+    const SCENE_SLOT = { village: "main", tavern: "main", hut: "main", ariesHome: "main", farm: "farm", shed: "farm", pier: "fish", meadow: "meadow", forest: "star", feast: "feast" };
     const sceneMusic = () => {
       let k = mini && mini.k === "mix" ? "brew" : SCENE_SLOT[scene];
       if (k === "main" && night) k = "star";          // the main theme is only for the town in the daytime
@@ -1233,9 +1272,9 @@
         [F, "Take this telescope. It belonged to my grandmother \u2014 she loved the stars."],
         [F, "And folks say a stargazing lily blooms in the Whispering Woods, but only at night, under the stars. Maybe the telescope will help you find it."]
       ], () => {
-        hasScope = true; stage = 4; night = true; snd.chime();
+        hasScope = true; stage = 4; tod = "eve"; snd.chime();
         note("Obtained: Telescope \u2014 press T or tap \uD83D\uDD2D to use it", 3.6);
-        setTimeout(() => note("Night falls over the valley\u2026", 3), 3800);
+        setTimeout(() => note("The feast is about to begin \u2014 step outside!", 3.2), 3800);
       });
       else say([[F, "The Whispering Woods are south of town. Mind the dark, friend!"]]);
     };
@@ -1243,7 +1282,7 @@
       ["Quest Board", "Help wanted: Farmer Bram needs a hand with his crops. Reward: a telescope."],
       ["Quest Board", "Also posted: \u201CSlime culling, 3 silver.\u201D \u201CLost cat. Reward: fish.\u201D"]
     ]);
-    const stage4Goal = () => ar === 0 ? "Night has fallen. Before you stargaze, stop by Aries\u2019s house, just east of the south road."
+    const stage4Goal = () => !feastDone ? (scene === "feast" ? "Join the feast. Speak to Brann at the head table." : "The feast is about to begin! Step outside into the town.") : ar === 0 ? "Night has fallen. Before you stargaze, stop by Aries\u2019s house, just east of the south road."
       : ar === 1 ? "Catch fireflies in the meadow, northwest of town (" + ffN + "/" + FF_GOAL + ")."
       : ar === 2 ? "Bring the jar of fireflies back to Aries\u2019s house."
       : "Head south to the Whispering Woods and use your telescope to find the stargazing lily. It only blooms at night.";
@@ -1278,7 +1317,7 @@
     }, 0.3, "", () => say([["Ysa", "What a night\u2026 Time to head home and rest until morning."]]));
     const home = () => {
       if (early === 1) { fadeThen(() => { early = 2; tod = "dawn"; scene = "village"; P.x = 70; P.y = 222; tgt = null; }, 1.8, "Zzz\u2026", () => note("Early morning \u2014 the pier is east of town", 4)); return; }
-      if (early === 6) { fadeThen(() => { early = 7; tod = "day"; scene = "village"; P.x = 70; P.y = 222; tgt = null; }, 1.8, "Zzz\u2026", () => note("A new day begins \u2014 the feast is almost here", 4)); return; }
+      if (early === 6) { fadeThen(() => { early = 7; tod = "day"; scene = "village"; P.x = 70; P.y = 222; tgt = null; }, 1.8, "Zzz\u2026", () => note("It\u2019s Feast Day! The whole town is celebrating tonight.", 4.5)); return; }
       if (stage === 6) fadeThen(() => {
         night = false; stage = 7; scene = "village"; P.x = 70; P.y = 222; tgt = null;
       }, 2, "Zzz\u2026", () => { note("A new day begins\u2026 but the sky is scarlet", 3.2); say([
@@ -1318,6 +1357,7 @@
         npcZ(NPC.farmer, "Talk", farmerTalk),
         { x: 216, y: 256, w: 48, h: 12, auto: 1, go: ["village", 390, 152] }
       ];
+      if (scene === "feast") return feastZones();
       if (scene === "ariesHome") return ariesZones();
       if (scene === "meadow") return meadowZones();
       if (scene === "shed") return shedZones();
@@ -1406,6 +1446,8 @@
       if (scene !== lastScene || (mini ? mini.k : null) !== lastMini || night !== lastNight) { lastScene = scene; lastMini = mini ? mini.k : null; lastNight = night; sceneMusic(); }
       if (scene === "meadow" && !busy()) ffStep(dt);
       animals(dt);
+      wpStep(dt);
+      feastStep(dt);
       for (const q of fxp) { q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 0.98; q.l -= q.d * dt; if (q.k === "smoke") q.s += 30 * dt; }
       fxp = fxp.filter(q => q.l > 0);
       shake = Math.max(0, shake - dt);
@@ -1441,9 +1483,10 @@
       R("rgba(0,0,0,.28)", x - 5, y - 2, 10, 3);
       R(o.legs || "#3b3b55", x - 4, y - 5, 3, 5 - (b > 0 ? 1 : 0));
       R(o.legs || "#3b3b55", x + 1, y - 5, 3, 5 - (b < 0 ? 1 : 0));
-      R(o.body, x - 4, y - 12, 8, 8);
+      R("#1c1220", x - 5, y - 13, 10, 13); R("#1c1220", x - 4, y - 20, 8, 8);
+      R(o.body, x - 4, y - 12, 8, 8); R("rgba(255,255,255,.2)", x - 4, y - 12, 8, 1); R("rgba(0,0,0,.2)", x + 2, y - 11, 2, 7); R("#5a3a1a", x - 4, y - 7, 8, 1); R("#e8c040", x - 1, y - 7, 2, 1);
       if (o.cape) R(o.cape, x - 5, y - 12, 2, 9);
-      R("#f2c9a0", x - 3, y - 18, 6, 6);
+      R("#f2c9a0", x - 3, y - 18, 6, 6); R("rgba(255,255,255,.18)", x - 3, y - 18, 6, 1); R("#3a2a1a", x - 4, y - 2, 3, 2); R("#3a2a1a", x + 1, y - 2, 3, 2);
       R(o.hair, x - 4, y - 19, 8, 3);
       if (d !== "u") { R("#222", x - 2, y - 15, 1, 1); R("#222", x + 1, y - 15, 1, 1); } else R(o.hair, x - 3, y - 17, 6, 4);
       if (o.long) { R(o.hair, x - 5, y - 18, 2, 10); R(o.hair, x + 3, y - 18, 2, 10); R("#ff7aa8", x + 2, y - 21, 3, 2); if (d === "u") R(o.hair, x - 4, y - 17, 8, 9); }
@@ -1452,14 +1495,174 @@
       if (o.hat === "cap2") R("#ffffff", x - 4, y - 24, 8, 5);
       if (o.hat === "helm") { R("#aab4c4", x - 4, y - 22, 8, 5); R("#d33", x - 1, y - 27, 2, 5); }
     }
-    const tree = (x, y, c1 = "#2f7d32", c2 = "#3c9a3f") => { R("rgba(0,0,0,.2)", x - 9, y - 2, 18, 5); R("#6b4423", x - 2, y - 9, 4, 9); O(c1, x, y - 17, 11); O(c2, x - 3, y - 20, 7); };
-    function bld(x, y, w, h, wall, roof) {
-      R(wall, x, y + h * 0.4, w, h * 0.6);
-      R("rgba(0,0,0,.18)", x, y + h * 0.4, w, 4);
-      R(roof, x - 4, y, w + 8, h * 0.45);
-      for (let i = 0; i < w + 8; i += 8) R("rgba(0,0,0,.12)", x - 4 + i, y, 2, h * 0.45);
-      R("rgba(255,255,255,.18)", x - 4, y, w + 8, 3);
+    // ----- the look: medieval village art, lighting and particles -----
+    const lc = document.createElement("canvas");
+    lc.width = 480; lc.height = 270;
+    const lg = lc.getContext("2d");
+    let lights = [], chimneys = [], wp = [], fwFlash = [], feastShow = 0, feastDone = false;
+    const hexA = (h, a) => "rgba(" + [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(",") + "," + a + ")";
+    const lightAt = (x, y, r, c = "#ffcf80", a = 1) => lights.push({ x, y, r, c, a });
+    const dusk = () => night || tod === "eve" || scene === "feast";
+    const ELLA = (c, x, y, rx, ry, a = 1) => { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.3); g.fill(); g.globalAlpha = 1; };
+
+    function grass(base, c1, c2) {
+      R(base, 0, 0, 480, 270);
+      for (let i = 0; i < 300; i++) { const x = rnd(i) * 478, y = rnd(i + 99) * 268, c = i % 2 ? c1 : c2; R(c, x, y + 1, 1, 2); R(c, x + 1 + Math.sin(t * 2 + i) * 0.7, y, 1, 2); }
+      for (let i = 0; i < 46; i++) { const x = rnd(i + 500) * 470 + 4, y = rnd(i + 700) * 258 + 4; R(["#ffffff", "#ffe27a", "#ff9ec8", "#c9a6ff"][i % 4], x, y, 2, 2); R("#fff7c0", x, y, 1, 1); R("#3f8a38", x, y + 2, 1, 2); }
     }
+    function cobble(x, y, w, h) {
+      R("#8d877c", x, y, w, h);
+      for (let yy = y, r = 0; yy < y + h; yy += 6, r++) for (let xx = x + (r % 2) * 4; xx < x + w; xx += 9) {
+        const k = rnd(xx * 3 + yy), ww = Math.min(8, x + w - xx), hh = Math.min(5, y + h - yy);
+        R(k < 0.33 ? "#a39d90" : k < 0.66 ? "#9a9488" : "#8f897d", xx, yy, ww, hh);
+        R("rgba(255,255,255,.14)", xx, yy, ww, 1); if (hh > 4) R("rgba(0,0,0,.16)", xx, yy + 4, ww, 1);
+      }
+      R("rgba(0,0,0,.22)", x, y + h - 1, w, 1);
+    }
+    const tree = (x, y, c1 = "#2f7d32", c2 = "#3c9a3f") => {
+      const sw = Math.sin(t * 1.2 + x * 0.1) * 1.3;
+      ELLA("#0a1a0a", x + 3, y - 1, 11, 4, 0.28);
+      R("#4a2e18", x - 3, y - 10, 6, 10); R("#6b4423", x - 3, y - 10, 3, 10); R("#2f1c10", x + 1, y - 10, 2, 10);
+      O("#1d4a22", x + sw * 0.5, y - 16, 13); O(c1, x + sw, y - 18, 12); O(c2, x - 3 + sw, y - 22, 8); O("rgba(255,255,200,.16)", x - 4 + sw, y - 24, 4);
+      for (let i = 0; i < 6; i++) O(i % 2 ? c2 : c1, x + Math.cos(i * 1.05) * 10 + sw, y - 17 + Math.sin(i * 1.05) * 7, 4);
+    };
+    function house(x, y, w, h, o) {
+      const wall = o.wall || "#e6d5b0", beam = o.beam || "#4a3020", roof = o.roof || "#a8402e";
+      const rh = Math.round(h * 0.46), by = y + h, wy = y + rh - 2, lit = dusk();
+      ELLA("#0a1a0a", x + w / 2 + 3, by, w / 2 + 6, 4, 0.28);
+      R(wall, x, wy, w, by - wy); R("rgba(255,255,255,.1)", x, wy, w, 3); R("rgba(0,0,0,.08)", x, by - 12, w, 5);
+      R(o.stone || "#8a8478", x - 1, by - 7, w + 2, 7);
+      for (let i = 0, r = 0; i < w; i += 7, r++) R("rgba(0,0,0,.2)", x + i + (r % 2) * 3, by - 7, 1, 7);
+      R("rgba(0,0,0,.2)", x, by - 4, w, 1);
+      R(beam, x, wy, w, 2); R(beam, x, by - 9, w, 2); R(beam, x - 1, wy, 3, by - wy); R(beam, x + w - 2, wy, 3, by - wy);
+      g.strokeStyle = beam; g.lineWidth = 1.2;
+      [0.28, 0.72].forEach(f => {
+        const px = x + w * f; R(beam, px - 1, wy, 2, by - wy - 7);
+        g.beginPath(); g.moveTo(px - 8, wy + 3); g.lineTo(px - 1, by - 10); g.stroke(); g.beginPath(); g.moveTo(px + 8, wy + 3); g.lineTo(px + 1, by - 10); g.stroke();
+      });
+      (o.wins || []).forEach(cx => {
+        const wx = cx - 5, wyy = wy + 7, sh = o.shutter || "#3f6f8f";
+        R(sh, wx - 4, wyy - 1, 4, 11); R(sh, wx + 10, wyy - 1, 4, 11);
+        R(beam, wx - 1, wyy - 1, 12, 11); R(lit ? "#ffd36b" : "#a9dcf2", wx, wyy, 10, 9);
+        R(lit ? "#fff0b0" : "#e6f6ff", wx, wyy, 10, 2); R(beam, wx + 4, wyy, 1, 9); R(beam, wx, wyy + 4, 10, 1);
+        R("#6b4423", wx - 2, wyy + 10, 14, 3);
+        for (let i = 0; i < 5; i++) R(["#ff6f91", "#ffe27a", "#ffffff", "#c9a6ff", "#ff9ec8"][i], wx - 1 + i * 3, wyy + 8, 2, 2);
+        if (lit) lightAt(cx, wyy + 5, 30, "#ffcf70", 0.9);
+      });
+      if (o.door != null) {
+        const dw = o.dw || 16, dh = o.dh || 18, dx = o.door - dw / 2, dtop = by - dh;
+        R("#2b1a0e", dx - 2, dtop - 2, dw + 4, dh + 2); R("#6b4423", dx, dtop, dw, dh);
+        g.fillStyle = "#6b4423"; g.beginPath(); g.arc(o.door, dtop, dw / 2, Math.PI, 0); g.fill();
+        for (let i = 3; i < dw; i += 4) R("rgba(0,0,0,.25)", dx + i, dtop - 2, 1, dh + 2);
+        R("#3a3a3a", dx, dtop + 4, dw, 1); R("#3a3a3a", dx, dtop + dh - 5, dw, 1); R("#e8c040", dx + dw - 4, dtop + dh / 2, 2, 2); R("#9a9488", dx - 3, by - 2, dw + 6, 3);
+        if (o.lantern !== false) { R("#3a3a3a", dx + dw + 4, dtop - 1, 1, 6); R(lit ? "#ffe9a0" : "#c9a24e", dx + dw + 3, dtop + 4, 3, 4); if (lit) lightAt(dx + dw + 4, dtop + 6, 38, "#ffc060", 1); }
+      }
+      if (o.side) {
+        R("#2b1a0e", x - 1, by - 21, 9, 21); R("#6b4423", x, by - 19, 7, 19); R("#e8c040", x + 4, by - 10, 2, 2); R("#9a9488", x - 3, by - 2, 11, 3);
+        R("#3a3a3a", x - 4, by - 26, 1, 6); R(lit ? "#ffe9a0" : "#c9a24e", x - 5, by - 22, 3, 4); if (lit) lightAt(x - 4, by - 20, 38, "#ffc060", 1);
+      }
+      g.save(); g.beginPath(); g.moveTo(x - 6, y + rh); g.lineTo(x + w + 6, y + rh); g.lineTo(x + w - 8, y); g.lineTo(x + 8, y); g.closePath(); g.clip();
+      R(roof, x - 8, y, w + 16, rh);
+      for (let r = 0, yy = y; yy < y + rh; yy += 4, r++) for (let xx = x - 8 + (r % 2) * 3; xx < x + w + 8; xx += 6) { R("rgba(0,0,0,.14)", xx, yy, 5, 3); R("rgba(255,255,255,.1)", xx, yy, 5, 1); R("rgba(0,0,0,.2)", xx, yy + 3, 5, 1); }
+      R("rgba(255,255,255,.12)", x + 8, y, w - 16, 2);
+      g.restore();
+      R("rgba(0,0,0,.28)", x - 6, y + rh, w + 12, 3); R(o.ridge || "#6a3a22", x + 6, y - 2, w - 12, 3);
+      if (o.chimney != null) { const cx = o.chimney; R("#7a7468", cx - 4, y - 10, 8, 16); R("#4a4640", cx - 5, y - 12, 10, 3); R("rgba(0,0,0,.2)", cx + 1, y - 10, 3, 16); chimneys.push({ x: cx, y: y - 13 }); }
+    }
+    const barrel = (x, y) => { ELLA("#0a1a0a", x, y, 6, 2, 0.3); R("#6b4423", x - 5, y - 11, 10, 11); R("#8b5e34", x - 5, y - 11, 3, 11); R("#3a3a3a", x - 5, y - 8, 10, 1); R("#3a3a3a", x - 5, y - 3, 10, 1); R("#4a2e18", x - 5, y - 12, 10, 2); };
+    const lamp = (x, y) => { R("#2f2a26", x - 1, y - 24, 2, 24); R("#2f2a26", x - 3, y - 26, 6, 2); R(dusk() ? "#ffe9a0" : "#d9c27a", x - 2, y - 24, 4, 5); R("#2f2a26", x - 3, y - 20, 6, 1); if (dusk()) lightAt(x, y - 21, 58, "#ffc870", 1); };
+    const fence = (x, y, w) => { for (let i = 0; i <= w; i += 10) { R("#7a5a30", x + i, y - 9, 3, 10); R("#8a6a3a", x + i, y - 9, 1, 10); } R("#8a6a3a", x, y - 7, w + 3, 2); R("#8a6a3a", x, y - 3, w + 3, 2); };
+    function bunting(x1, y1, x2, y2, sag = 8) {
+      const n = Math.max(4, Math.round(Math.abs(x2 - x1) / 9));
+      g.strokeStyle = "#5a3a1a"; g.lineWidth = 0.8; g.beginPath();
+      for (let i = 0; i <= n; i++) { const f = i / n, px = x1 + (x2 - x1) * f, py = y1 + (y2 - y1) * f + Math.sin(f * Math.PI) * sag; if (i) g.lineTo(px, py); else g.moveTo(px, py); }
+      g.stroke();
+      for (let i = 1; i < n; i++) {
+        const f = i / n, px = x1 + (x2 - x1) * f, py = y1 + (y2 - y1) * f + Math.sin(f * Math.PI) * sag + Math.sin(t * 2 + i) * 0.4;
+        g.fillStyle = ["#d9534f", "#f2c94c", "#3f7fc2", "#ffffff", "#4a9a58"][i % 5]; g.beginPath(); g.moveTo(px - 3, py); g.lineTo(px + 3, py); g.lineTo(px, py + 6); g.fill();
+      }
+    }
+    const banner = (x, y, c) => { R("#3a2616", x - 2, y, 14, 2); R("#3a2616", x + 4, y - 14, 2, 14); R(c, x, y + 2, 10, 20); g.fillStyle = c; g.beginPath(); g.moveTo(x, y + 22); g.lineTo(x + 5, y + 17); g.lineTo(x + 10, y + 22); g.fill(); R("#e7c27d", x + 4, y + 6, 2, 8); R("#e7c27d", x + 2, y + 9, 6, 2); };
+    function stall(sx, c1, k) {
+      for (let i = 0; i < 7; i++) { const c = i % 2 ? c1 : "#f5efe0"; R(c, sx + i * 8, 172, 8, 12); O(c, sx + i * 8 + 4, 184, 4); }
+      R("rgba(0,0,0,.22)", sx, 188, 56, 4); R("#6b4423", sx + 1, 186, 3, 20); R("#6b4423", sx + 52, 186, 3, 20);
+      R("#5a3a1a", sx, 194, 56, 13); R("#8b5e34", sx, 194, 56, 3); R("#6f4a26", sx + 2, 199, 52, 6);
+      for (let i = 0; i < 6; i++) { O(k === 0 ? ["#d9534f", "#f2c94c", "#8bc34a"][i % 3] : k === 1 ? "#d9a75c" : ["#9a6bd1", "#6bc1d1"][i % 2], sx + 7 + i * 8, 192, 3.2); R("rgba(255,255,255,.4)", sx + 6 + i * 8, 190, 1, 1); }
+      if (dusk()) { R("#ffe9a0", sx + 26, 186, 4, 4); lightAt(sx + 28, 188, 44, "#ffc060", 0.9); }
+    }
+
+    // ----- particles: leaves, pollen, smoke, fountain spray, butterflies, fireflies, dust and fireworks -----
+    function wpSpawn(k, x, y, o = {}) { wp.push({ k, x, y, vx: o.vx || 0, vy: o.vy || 0, l: 1, d: o.d || 0.3, s: o.s || 1, c: o.c || "#ffffff", r: Math.random() * 6.3, ph: Math.random() * 6.3, ty: o.ty || 0 }); }
+    function fwBurst(x, y, c) {
+      for (let i = 0; i < 38; i++) { const a = i / 38 * 6.283, v = 30 + Math.random() * 46; wpSpawn("fw", x, y, { vx: Math.cos(a) * v, vy: Math.sin(a) * v, d: 0.6 + Math.random() * 0.3, c: i % 3 ? c : "#ffffff" }); }
+      fwFlash.push({ x, y, c, l: 1 }); snd.twinkle();
+    }
+    function wpStep(dt) {
+      const indoor = ["tavern", "hut", "ariesHome", "shed"].includes(scene), out = !indoor;
+      if (out && !night && scene !== "feast" && Math.random() < dt * 5) wpSpawn("mote", Math.random() * 480, 20 + Math.random() * 230, { vx: 3 + Math.random() * 4, vy: -1 + Math.random() * 2, d: 0.12 });
+      if (["village", "farm", "meadow"].includes(scene) && !night && Math.random() < dt * 0.8) wpSpawn("leaf", Math.random() * 480, -6, { vx: 10 + Math.random() * 10, vy: 12 + Math.random() * 8, d: 0.1, c: ["#d9a23a", "#c4662e", "#8fbf4a"][(Math.random() * 3) | 0] });
+      for (const c of chimneys) if (out && Math.random() < dt * 4) wpSpawn("smoke", c.x + (Math.random() - 0.5) * 2, c.y, { vx: 3, vy: -9, d: 0.35, s: 2 });
+      if (scene === "village" && Math.random() < dt * 14) wpSpawn("drop", 226 + (Math.random() - 0.5) * 4, 90, { vx: (Math.random() - 0.5) * 18, vy: -34 - Math.random() * 14, d: 1.4 });
+      if (scene === "hut" && Math.random() < dt * 6) wpSpawn("steam", 240 + (Math.random() - 0.5) * 14, 100, { vx: (Math.random() - 0.5) * 4, vy: -14, d: 0.5 });
+      if (P.w && Math.random() < dt * 18) wpSpawn("dust", P.x + (Math.random() - 0.5) * 4, P.y - 1, { vx: -4 * (P.d === "r" ? 1 : P.d === "l" ? -1 : 0), vy: -4, d: 1.8 });
+      if (night && ["village", "farm", "feast"].includes(scene) && wp.filter(p => p.k === "fly").length < 8 && Math.random() < dt * 2) wpSpawn("fly", Math.random() * 480, 100 + Math.random() * 150, { d: 0.07 });
+      if (!night && ["village", "meadow", "farm"].includes(scene) && wp.filter(p => p.k === "bfly").length < 4 && Math.random() < dt) wpSpawn("bfly", Math.random() * 480, 60 + Math.random() * 180, { d: 0.05, c: ["#ffb3d9", "#ffe27a", "#9ad7ff"][(Math.random() * 3) | 0] });
+      for (const p of wp) {
+        p.l -= p.d * dt; p.ph += dt * 4;
+        if (p.k === "drop") p.vy += 70 * dt;
+        if (p.k === "fly" || p.k === "bfly") { p.r += (Math.random() - 0.5) * 6 * dt; p.vx = Math.cos(p.r) * 14; p.vy = Math.sin(p.r) * 8; }
+        if (p.k === "leaf") p.vx += Math.sin(p.ph) * 4 * dt;
+        if (p.k === "fw") { p.vy += 30 * dt; p.vx *= 0.985; }
+        if (p.k === "rocket" && p.y <= p.ty) { p.l = 0; fwBurst(p.x, p.y, p.c); }
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        if (p.k === "smoke" || p.k === "steam") p.s += 3 * dt;
+      }
+      wp = wp.filter(p => p.l > 0 && p.y > -30 && p.y < 300 && p.x > -20 && p.x < 500);
+      for (const f of fwFlash) f.l -= dt * 2.4;
+      fwFlash = fwFlash.filter(f => f.l > 0);
+    }
+    function wpDraw(after) {
+      for (const p of wp) {
+        const a = Math.max(0, Math.min(1, p.l));
+        if (after) {
+          if (p.k === "fly") { const b = 0.5 + 0.5 * Math.sin(p.ph); O("rgba(255,240,120," + 0.2 * b * a + ")", p.x, p.y, 6); O("rgba(255,250,170," + a + ")", p.x, p.y, 1.3); }
+          else if (p.k === "fw") { O(hexA(p.c, 0.3 * a), p.x, p.y, 3); O(hexA(p.c, a), p.x, p.y, 1.2); }
+          else if (p.k === "rocket") { O("#ffffff", p.x, p.y, 1.4); O(hexA(p.c, 0.5), p.x, p.y + 3, 1.6); }
+        } else if (p.k === "mote") O("rgba(255,250,200," + 0.5 * a + ")", p.x, p.y, 0.8);
+        else if (p.k === "leaf") { g.save(); g.translate(p.x, p.y); g.rotate(p.ph); R(p.c, -1.5, -1, 3, 2); g.restore(); }
+        else if (p.k === "smoke") O("rgba(205,205,210," + 0.4 * a + ")", p.x, p.y, p.s);
+        else if (p.k === "steam") O("rgba(160,240,170," + 0.3 * a + ")", p.x, p.y, p.s);
+        else if (p.k === "drop") O("rgba(180,225,255," + a + ")", p.x, p.y, 0.8);
+        else if (p.k === "dust") O("rgba(210,190,150," + 0.5 * a + ")", p.x, p.y, 1 + (1 - a));
+        else if (p.k === "bfly") { const w = Math.abs(Math.sin(p.ph * 3)) * 2 + 0.5; R(p.c, p.x - w, p.y - 1, w, 2); R(p.c, p.x, p.y - 1, w, 2); R("#3a2a1a", p.x, p.y - 1, 1, 3); }
+      }
+    }
+    function lighting() {
+      const indoor = ["tavern", "hut", "ariesHome", "shed"].includes(scene), dark = night || scene === "feast";
+      if (dark && !indoor) lightAt(P.x, P.y - 12, 78, "#ffd9a0", 1);
+      else if (tod === "eve" && !indoor) lightAt(P.x, P.y - 12, 44, "#ffd9a0", 0.6);
+      for (const f of fwFlash) lightAt(f.x, f.y, 120, f.c, f.l * 1.2);
+      const amb = indoor ? "rgba(22,10,4,.4)" : scene === "feast" ? "rgba(10,8,42,.8)" : night ? "rgba(6,10,44,.82)" : null;
+      if (amb) {
+        lg.globalCompositeOperation = "source-over"; lg.clearRect(0, 0, 480, 270); lg.fillStyle = amb; lg.fillRect(0, 0, 480, 270);
+        lg.globalCompositeOperation = "destination-out";
+        for (const l of lights) {
+          const gr = lg.createRadialGradient(l.x, l.y, 0, l.x, l.y, l.r);
+          gr.addColorStop(0, "rgba(0,0,0," + Math.min(1, 0.95 * l.a) + ")"); gr.addColorStop(0.6, "rgba(0,0,0," + Math.min(1, 0.5 * l.a) + ")"); gr.addColorStop(1, "rgba(0,0,0,0)");
+          lg.fillStyle = gr; lg.fillRect(l.x - l.r, l.y - l.r, l.r * 2, l.r * 2);
+        }
+        g.drawImage(lc, 0, 0);
+      } else if (!indoor) {
+        if (tod === "eve") { g.fillStyle = "rgba(255,125,50,.2)"; g.fillRect(0, 0, 480, 270); }
+        else if (tod === "dawn") { g.fillStyle = "rgba(255,165,175,.22)"; g.fillRect(0, 0, 480, 270); }
+      }
+      g.globalCompositeOperation = "lighter";
+      for (const l of lights) { const gr = g.createRadialGradient(l.x, l.y, 0, l.x, l.y, l.r * 0.8); gr.addColorStop(0, hexA(l.c, 0.35 * Math.min(1, l.a))); gr.addColorStop(1, hexA(l.c, 0)); g.fillStyle = gr; g.fillRect(l.x - l.r, l.y - l.r, l.r * 2, l.r * 2); }
+      if (!indoor && !dark && tod === "day" && scene !== "pier") for (let i = 0; i < 4; i++) { const x0 = 40 + i * 120 + Math.sin(t * 0.3 + i) * 10; g.fillStyle = "rgba(255,240,190,.05)"; g.beginPath(); g.moveTo(x0, 0); g.lineTo(x0 + 26, 0); g.lineTo(x0 - 70, 270); g.lineTo(x0 - 110, 270); g.closePath(); g.fill(); }
+      g.globalCompositeOperation = "source-over";
+      const vg = g.createRadialGradient(240, 135, 120, 240, 135, 300); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.36)"); g.fillStyle = vg; g.fillRect(0, 0, 480, 270);
+    }
+    const bld = (x, y, w, h, wall, roof) => house(x, y, w, h, { wall, roof });
     function flower(x, y, s, glow) {
       if (glow) {
         const gr = g.createRadialGradient(x, y, 1, x, y, s * 3.2);
@@ -1602,67 +1805,6 @@
     }
 
     // ----- drawing: scenes -----
-    function bgVillage() {
-      R("#5aa04a", 0, 0, 480, 270);
-      for (let i = 0; i < 90; i++) R(i % 3 ? "#66b055" : "#4d9040", (i * 53) % 478, (i * 97) % 268, 3, 2);
-      const d = "#d9bc86";
-      R(d, 0, 150, 480, 26); R(d, 196, 0, 60, 150); R(d, 180, 176, 120, 94); R(d, 366, 120, 44, 34);
-      for (let i = 0; i < 16; i++) R(["#f06292", "#fff176", "#ffffff"][i % 3], (i * 71) % 470 + 4, 182 + (i * 37) % 76, 2, 2);
-      bld(22, 142, 88, 60, "#e8d3a8", "#b5473a");
-      R("#6b4423", 58, 184, 16, 18); R("#ffd36b", 71, 192, 2, 2); R("#9ad7f0", 30, 170, 14, 12); R("#9ad7f0", 88, 170, 14, 12);
-      bld(320, 38, 142, 100, "#9b6a3a", "#4e2a1c");
-      R("#4a2a12", 378, 110, 24, 28); R("#ffd36b", 398, 124, 2, 2); R("#ffd36b", 334, 96, 16, 14); R("#ffd36b", 430, 96, 16, 14);
-      R("#6b4423", 352, 70, 72, 14); T("TAVERN", 388, 80, "bold 9px Georgia", "#ffe9b0", "center");
-      bld(110, 36, 74, 56, "#7a6a8a", "#3a2a5a"); R("#4a2a12", 138, 74, 16, 18); R("#9be8ff", 118, 62, 12, 10); R("#9be8ff", 164, 62, 12, 10); R("#555555", 162, 24, 8, 14);
-      for (let i = 0; i < 3; i++) O("rgba(200,180,255," + (0.5 - i * 0.15) + ")", 166 + Math.sin(t * 2 + i) * 3, 20 - i * 7 - (t * 8) % 7, 3 + i);
-      T("ALCHEMY", 147, 50, "bold 7px Georgia", "#e9d8ff", "center");
-      O("#9aa3ad", 226, 98, 17); O("#4aa3d8", 226, 98, 13); O("#b9d9f0", 226, 98, 3);
-      for (let i = 0; i < 3; i++) O("rgba(255,255,255,.7)", 226 + Math.sin(t * 3 + i * 2) * 6, 98 + Math.cos(t * 3 + i * 2) * 4, 1.2);
-      [[304, "#d9534f"], [366, "#3f7fc2"], [122, "#4a9a58"]].forEach(([sx, c1], k) => {
-        for (let i = 0; i < 7; i++) R(i % 2 ? c1 : "#ffffff", sx + i * 8, 172, 8, 14);
-        R("rgba(0,0,0,.2)", sx, 186, 56, 3); R("#6b4423", sx + 1, 186, 3, 20); R("#6b4423", sx + 52, 186, 3, 20);
-        R("#8b5e34", sx, 194, 56, 12); R("#a87445", sx, 194, 56, 3);
-        for (let i = 0; i < 6; i++) O(k === 0 ? ["#d9534f", "#f2c94c", "#8bc34a"][i % 3] : k === 1 ? "#d9a75c" : ["#9a6bd1", "#6bc1d1"][i % 2], sx + 6 + i * 8, 193, 3);
-      });
-      R("#d9bc86", 20, 6, 190, 18); R("#6b4423", 62, 26, 3, 12); R("#8b5e34", 42, 24, 44, 11); T("\u2190 MEADOW", 64, 32, "bold 6px Georgia", "#ffe9b0", "center");
-      bld(322, 214, 58, 44, "#d9b27a", "#4a7ab8"); R("#4a2a12", 322, 238, 7, 18); R("#ffd36b", 325, 247, 1, 2); R("#8b6b3a", 312, 254, 10, 3);
-      R(night ? "#ffd36b" : "#9be8ff", 342, 238, 10, 8); R(night ? "#ffd36b" : "#9be8ff", 360, 238, 10, 8);
-      R("#6b4423", 130, 134, 28, 4); R("#6b4423", 132, 138, 3, 5); R("#6b4423", 153, 138, 3, 5);
-      R("#6b4423", 452, 160, 3, 14); R("#8b5e34", 434, 150, 38, 12); R("#a87445", 434, 150, 38, 2); T("PIER \u2192", 453, 159, "bold 7px Georgia", "#ffe9b0", "center");
-    }
-    function bgFarm() {
-      R("#6aa84f", 0, 0, 480, 270);
-      for (let i = 0; i < 90; i++) R(i % 3 ? "#74b559" : "#5c9a43", (i * 59) % 478, (i * 89) % 268, 3, 2);
-      R("#d9bc86", 190, 226, 100, 44);
-      R("#8b6b3a", 0, 18, 300, 3); for (let x = 0; x < 300; x += 24) R("#8b6b3a", x, 12, 3, 14);
-      PL.forEach(([x, y], i) => {
-        R(plots[i] ? "#4a3320" : "#7a5a35", x, y, 36, 28);
-        for (let r = 0; r < 4; r++) R("rgba(0,0,0,.18)", x, y + 5 + r * 7, 36, 1);
-        for (let k = 0; k < 3; k++) {
-          const cx = x + 6 + k * 12;
-          if (plots[i]) { R("#2e8b2e", cx + 3, y + 7, 2, 12); R("#3fae3a", cx, y + 9, 8, 3); R("#e8553a", cx + 2, y + 5, 4, 3); }
-          else { R("#b8a35a", cx + 3, y + 12, 2, 8); R("#9c8a45", cx + 1, y + 18, 6, 2); }
-        }
-      });
-      bld(330, 30, 120, 86, "#b04a3a", "#6b2e22");
-      R("#7a2f22", 376, 84, 28, 32); R("#f5f0e6", 378, 86, 24, 2); R("#f5f0e6", 378, 112, 24, 2);
-      R("#8b6b3a", 299, 154, 2, 14); R("#8b6b3a", 292, 158, 16, 2); R("#e0c070", 294, 148, 12, 3); R("#e0c070", 297, 144, 6, 5);
-      R("#d6bd82", 54, 40, 6, 232); R("#2f7fb8", 20, 40, 34, 232); R("#3f93cc", 24, 40, 26, 232);             // the river
-      for (let i = 0; i < 14; i++) R("rgba(255,255,255,.35)", 26 + (i * 7) % 20, 44 + (i * 41 + t * 24) % 224, 6, 1);
-      bld(228, 36, 64, 46, "#a07a4a", "#5a3a22"); R("#4a2a12", 252, 62, 16, 20); T("SHED", 260, 54, "bold 7px Georgia", "#ffe9b0", "center");
-    }
-    function bgAries() {
-      R("#9a7a58", 0, 0, 480, 270);
-      for (let y = 50; y < 270; y += 12) R("rgba(0,0,0,.12)", 0, y, 480, 1);
-      R("#e8d8b8", 0, 0, 480, 50); R("#c9b48e", 0, 44, 480, 6);
-      R("#1b2650", 200, 8, 50, 32); R("#ffffff", 210, 14, 2, 2); R("#ffffff", 232, 24, 2, 2); R("#fff6d0", 236, 12, 6, 6); R("#6b4423", 198, 6, 54, 3); R("#6b4423", 224, 6, 3, 36);
-      R("#4a7ab8", 30, 60, 64, 52); R("#7aa6e0", 30, 60, 64, 12); R("#ffffff", 34, 64, 20, 10);
-      R("#a8442c", 150, 140, 180, 80); R("#c9604a", 156, 146, 168, 68);
-      R("#6b4423", 380, 60, 60, 30); R("#e8553a", 388, 66, 10, 10); R("#f2c94c", 402, 66, 10, 10); R("#4cc26c", 416, 66, 10, 10);
-      R("#6b4423", 330, 130, 50, 30); R("#7d522b", 330, 130, 50, 5);
-      if (ar === 3) for (let i = 0; i < 7; i++) { const p = 0.5 + 0.5 * Math.sin(t * 3 + i * 1.7); O("rgba(255,240,120," + 0.2 * p + ")", 240 + Math.sin(t * 0.8 + i * 2) * 90, 120 + Math.cos(t * 0.6 + i * 3) * 50, 7); O("rgba(255,250,170,.95)", 240 + Math.sin(t * 0.8 + i * 2) * 90, 120 + Math.cos(t * 0.6 + i * 3) * 50, 1.4); }
-      R("#a02c3c", 224, 250, 32, 18);
-    }
     function bgMeadow() {
       R("#5f9a4a", 0, 0, 480, 270);
       for (let i = 0; i < 160; i++) R(i % 3 ? "#6cad54" : "#4d8a3c", (i * 59) % 476, (i * 83) % 266, 3, 2);
@@ -1670,37 +1812,6 @@
       R("#d9bc86", 190, 226, 100, 44);
       R("#8b6b3a", 0, 18, 480, 3); for (let x = 0; x < 480; x += 24) R("#8b6b3a", x, 12, 3, 14);
       R("#6b4423", 430, 232, 3, 16); R("#8b5e34", 414, 224, 34, 12); T("MEADOW", 431, 233, "bold 6px Georgia", "#ffe9b0", "center");
-    }
-    function bgShed() {
-      R("#7a5a3a", 0, 0, 480, 270);
-      for (let y = 50; y < 270; y += 12) R("rgba(0,0,0,.15)", 0, y, 480, 1);
-      R("#4a3220", 0, 0, 480, 50);
-      for (let x = 0; x < 480; x += 40) R("#3a2616", x, 0, 4, 50);
-      R("#9be8ff", 200, 12, 40, 24); R("#3a2616", 218, 12, 4, 24);
-      R("#9a9a9a", 60, 10, 3, 30); R("#9a9a9a", 54, 10, 15, 3);
-      R("#8b6b3a", 100, 10, 3, 32); R("#bbbbbb", 96, 38, 11, 6);
-      R("#8b6b3a", 130, 10, 3, 32); R("#8b6b3a", 124, 10, 15, 3);
-      R("#6b4423", 30, 70, 40, 60); R("rgba(0,0,0,.25)", 30, 86, 40, 3); R("rgba(0,0,0,.25)", 30, 108, 40, 3);
-      R("#d6bd82", 400, 80, 50, 60);
-      for (let i = 0; i < 10; i++) R("#c9a24e", 402 + (i * 11) % 44, 82 + (i * 17) % 56, 6, 1);
-      if (!pail) { R("#9a9a9a", 342, 142, 14, 12); R("#7a7a7a", 342, 142, 14, 3); R("#555555", 344, 138, 10, 1); }
-      R("#a02c3c", 224, 250, 32, 18);
-    }
-    function bgTavern() {
-      R("#8b5e34", 0, 0, 480, 270);
-      for (let y = 44; y < 270; y += 12) R("rgba(0,0,0,.13)", 0, y, 480, 1);
-      R("#4b2f1b", 0, 0, 480, 44); R("#2f1c10", 0, 40, 480, 5);
-      for (let x = 20; x < 480; x += 80) R("#2f1c10", x, 0, 6, 44);
-      R("#3a3a3a", 12, 8, 44, 34); R("#1f1f1f", 18, 14, 32, 28);
-      O("#ff9a2e", 34, 34, 8 + Math.sin(t * 9) * 0.8); O("#ffd36b", 34, 36, 4);
-      R("#a02c3c", 380, 6, 24, 36); R("#e7c27d", 387, 14, 10, 10); R("#a02c3c", 420, 6, 24, 36); R("#e7c27d", 427, 14, 10, 10);
-      R("#3b2415", 30, 56, 230, 22); R("#6b4423", 30, 52, 230, 8);
-      for (let i = 0; i < 6; i++) R("#c9a24e", 46 + i * 34, 45, 6, 8);
-      R("#6b4423", 298, 50, 64, 38); R("#4a2f1a", 298, 50, 64, 3);
-      [[304, 57], [322, 60], [340, 56], [330, 72], [308, 74]].forEach(([x, y], i) => R(i % 2 ? "#f3e6c4" : "#e9d8a6", x, y, 12, 13));
-      [[70, 140], [190, 160], [320, 134]].forEach(([x, y]) => { R("rgba(0,0,0,.25)", x - 2, y + 22, 48, 6); R("#6b4423", x, y, 44, 26); R("#7d522b", x, y, 44, 5); R("#c9a24e", x + 8, y + 8, 5, 6); R("#c9a24e", x + 28, y + 10, 5, 6); });
-      R("#a02c3c", 224, 250, 32, 18);
-      [[130, 30], [300, 30]].forEach(([x, y]) => { O("rgba(255,200,100,.22)", x, y + 10, 28); R("#3a3a3a", x - 2, y, 4, 3); O("#ffd36b", x, y + 6, 4); });
     }
     function bgForest() {
       R("#2c5a34", 0, 0, 480, 270);
@@ -1713,18 +1824,6 @@
       for (let i = 0; i < 8; i++) { R("#d94a4a", 220 + i * 17 % 90, 90 + (i * 41) % 120, 3, 3); R("#f3e6c4", 221 + i * 17 % 90, 93 + (i * 41) % 120, 1, 3); }
     }
 
-    function bgHut() {
-      R("#6a4a6a", 0, 0, 480, 270);
-      for (let y = 46; y < 270; y += 12) R("rgba(0,0,0,.14)", 0, y, 480, 1);
-      R("#3a2548", 0, 0, 480, 46); R("#2a1838", 0, 42, 480, 5);
-      for (let i = 0; i < 12; i++) {
-        R("#8a6a3a", 14 + i * 38, 30, 30, 3);
-        ["#e8553a", "#f2c94c", "#4cc26c", "#6bc1ff", "#b27aff", "#ffffff"].forEach((c, k) => { if ((i + k) % 3 === 0) { R(c, 20 + i * 38 + k * 4, 18, 4, 12); R("#dddddd", 21 + i * 38 + k * 4, 15, 2, 3); } });
-      }
-      R("#5a3a22", 186, 106, 108, 40); R("#7a5230", 186, 106, 108, 5);
-      O("#222222", 240, 112, 14); O("#4a3a7a", 240, 110, 11 + Math.sin(t * 5) * 0.5); O("#b27aff", 236 + Math.sin(t * 4) * 3, 106, 2); O("#9be8ff", 244 + Math.cos(t * 3) * 3, 108, 1.6);
-      R("#3b2415", 24, 100, 24, 30); R("#3b2415", 430, 100, 24, 30); R("#a02c3c", 224, 250, 32, 18);
-    }
     function bgPier() {
       R("#3b8fc4", 0, 0, 480, 270);
       for (let i = 0; i < 26; i++) R("rgba(255,255,255,.2)", (i * 61 + t * 8) % 500 - 10, 8 + (i * 37) % 250, 14, 1);
@@ -1737,11 +1836,173 @@
       if (tod === "dawn") { O("#ffb36b", 430, 36, 26); O("#ffd9a0", 430, 36, 18); for (let i = 0; i < 6; i++) R("rgba(255,200,140,.35)", 410 + (i % 2) * 6, 70 + i * 14, 40 - i * 4, 2); }
     }
 
+    function bgVillage() {
+      grass("#5aa04a", "#4d9040", "#68b256");
+      cobble(0, 150, 480, 26); cobble(196, 0, 60, 150); cobble(180, 176, 120, 94); cobble(366, 120, 44, 34);
+      R("#d9bc86", 20, 6, 190, 18);
+      for (let i = 0; i < 30; i++) R("#c4a66c", 22 + rnd(i + 5) * 186, 8 + rnd(i + 9) * 14, 2, 1);
+      R("#6b4423", 62, 26, 3, 12); R("#8b5e34", 42, 24, 44, 11); T("\u2190 MEADOW", 64, 32, "bold 6px Georgia", "#ffe9b0", "center");
+      R("#6b4423", 452, 160, 3, 14); R("#8b5e34", 434, 150, 38, 12); R("#a87445", 434, 150, 38, 2); T("PIER \u2192", 453, 159, "bold 7px Georgia", "#ffe9b0", "center");
+      house(22, 142, 88, 60, { wall: "#ecdcb8", roof: "#b5473a", door: 66, wins: [38, 92], chimney: 40, shutter: "#4a7ab8" });
+      house(320, 38, 142, 100, { wall: "#d9c08a", roof: "#7a3b2a", door: 390, dw: 24, dh: 28, wins: [342, 366, 414, 438], chimney: 436, shutter: "#8a3a3a", ridge: "#4a2418" });
+      R("#3a2616", 360, 84, 2, 14); R("#3a2616", 360, 84, 22, 2); R("#6b4423", 364, 90, 26, 12); R("#3a2616", 364, 90, 26, 1); T("TAVERN", 377, 99, "bold 6px Georgia", "#ffe9b0", "center");
+      house(110, 36, 74, 56, { wall: "#9a8aa8", roof: "#4a3a7a", ridge: "#2a1f50", door: 146, wins: [122, 172], chimney: 164, shutter: "#6a4a9a", stone: "#6f6a80" });
+      T("ALCHEMY", 147, 47, "bold 7px Georgia", "#e9d8ff", "center");
+      house(322, 214, 58, 44, { wall: "#e0c690", roof: "#4a7ab8", side: true, wins: [350, 368], shutter: "#c9604a" });
+      O("#6a7480", 226, 99, 19); O("#8a95a2", 226, 98, 17); O("#3f93cc", 226, 98, 14); O("#7cc4ee", 224, 96, 5);
+      for (let i = 0; i < 3; i++) { g.strokeStyle = "rgba(255,255,255," + (0.5 - i * 0.14) + ")"; g.lineWidth = 0.7; g.beginPath(); g.ellipse(226, 99, 4 + i * 3 + (t * 5) % 3, 2 + i * 1.5, 0, 0, 6.3); g.stroke(); }
+      R("#8a95a2", 224, 86, 5, 12); R("#aab4c0", 224, 86, 2, 12); O("#8a95a2", 226, 86, 5);
+      stall(304, "#d9534f", 0); stall(366, "#3f7fc2", 1); stall(122, "#4a9a58", 2);
+      barrel(298, 208); barrel(425, 208);
+      R("#6b4423", 130, 134, 28, 4); R("#8a6a3a", 130, 134, 28, 1); R("#6b4423", 132, 138, 3, 5); R("#6b4423", 153, 138, 3, 5);
+      lamp(190, 146); lamp(262, 146); lamp(176, 236);
+      if (feastOn()) { bunting(184, 58, 320, 62, 10); bunting(22, 138, 112, 138, 7); bunting(306, 168, 422, 168, 6); banner(190, 84, "#a02c3c"); banner(258, 84, "#2c4a8a"); }
+    }
+    function bgFarm() {
+      grass("#6aa84f", "#5c9a43", "#74b559");
+      cobble(190, 226, 100, 44);
+      fence(0, 26, 300);
+      R("#d6bd82", 54, 40, 6, 232); R("#2f7fb8", 20, 40, 34, 232); R("#3f93cc", 24, 40, 26, 232);
+      for (let i = 0; i < 16; i++) R("rgba(255,255,255,.4)", 26 + (i * 7) % 20, 44 + (i * 41 + t * 24) % 224, 6, 1);
+      for (let i = 0; i < 6; i++) O("rgba(255,255,255," + (0.3 + 0.3 * Math.sin(t * 3 + i)) + ")", 30 + (i * 13) % 18, 70 + i * 36, 1);
+      PL.forEach(([x, y], i) => {
+        R("#3a2616", x - 1, y - 1, 38, 30); R(plots[i] ? "#4a3320" : "#7a5a35", x, y, 36, 28);
+        for (let r = 0; r < 4; r++) { R("rgba(0,0,0,.2)", x, y + 5 + r * 7, 36, 1); R("rgba(255,255,255,.06)", x, y + 6 + r * 7, 36, 1); }
+        for (let k = 0; k < 3; k++) {
+          const cx = x + 6 + k * 12;
+          if (plots[i]) { R("#2e8b2e", cx + 3, y + 7, 2, 12); R("#3fae3a", cx, y + 9, 8, 3); R("#e8553a", cx + 2, y + 5, 4, 3); R("rgba(255,255,255,.4)", cx + 2, y + 5, 1, 1); }
+          else { R("#b8a35a", cx + 3, y + 12, 2, 8); R("#9c8a45", cx + 1, y + 18, 6, 2); }
+        }
+        if (plots[i]) R("rgba(120,190,255,.2)", x, y, 36, 28);
+      });
+      house(330, 30, 120, 86, { wall: "#c4503a", beam: "#f0e6d0", roof: "#6b2e22", door: 390, dw: 28, dh: 30, wins: [350, 430], shutter: "#f0e6d0", chimney: 436 });
+      house(228, 36, 64, 46, { wall: "#b8935a", roof: "#5a3a22", door: 260, wins: [240, 280], shutter: "#6b4423" });
+      T("SHED", 260, 52, "bold 6px Georgia", "#ffe9b0", "center");
+      R("#8b6b3a", 299, 154, 2, 14); R("#8b6b3a", 292, 158, 16, 2); R("#d9c27a", 294, 148, 12, 3); R("#e0c070", 297, 144, 6, 5); R("#d9c27a", 293, 160, 4, 4); R("#d9c27a", 303, 160, 4, 4);
+      barrel(318, 126); barrel(330, 128);
+      for (let i = 0; i < 3; i++) { R("#d6bd82", 410 + i * 14, 140, 12, 9); R("#c9a24e", 410 + i * 14, 140, 12, 2); R("rgba(0,0,0,.2)", 410 + i * 14, 148, 12, 1); }
+      lamp(200, 232);
+    }
+    function bgTavern() {
+      R("#7a5230", 0, 0, 480, 270);
+      for (let y = 46, r = 0; y < 270; y += 10, r++) { R(r % 2 ? "#84582f" : "#7a5230", 0, y, 480, 10); R("rgba(0,0,0,.2)", 0, y, 480, 1); for (let x = (r * 37) % 70; x < 480; x += 70) R("rgba(0,0,0,.14)", x, y, 1, 10); }
+      R("#6d6a66", 0, 0, 480, 46);
+      for (let r = 0; r < 4; r++) for (let x = (r % 2) * 8; x < 480; x += 16) { R(r % 2 ? "#75716c" : "#6a6661", x, r * 10 + 4, 15, 9); R("rgba(0,0,0,.2)", x, r * 10 + 12, 15, 1); }
+      R("#3a2616", 0, 40, 480, 6); R("rgba(255,220,160,.15)", 0, 40, 480, 1);
+      for (let x = 20; x < 480; x += 80) R("#3a2616", x, 0, 6, 46);
+      R("#58554f", 6, 2, 58, 44); R("#3f3c37", 6, 2, 58, 4); R("#16100c", 14, 12, 42, 34);
+      for (let i = 0; i < 6; i++) { const f = Math.sin(t * 9 + i * 1.7) * 2; O(i % 2 ? "#ff7a1e" : "#ff9a2e", 22 + i * 6, 38 - (i % 3) * 2, 6 + f * 0.4); O("#ffd36b", 22 + i * 6, 40 - (i % 3), 3); }
+      R("#2a2018", 18, 40, 34, 4); for (let i = 0; i < 3; i++) R("#4a3220", 20 + i * 11, 41, 9, 3);
+      lightAt(34, 38, 120 + Math.sin(t * 7) * 6, "#ff9040", 1);
+      [[378, "#a02c3c"], [416, "#2c4a8a"], [454, "#a02c3c"]].forEach(([x, c]) => { R("#3a2616", x - 2, 4, 20, 2); R(c, x, 6, 16, 28); g.fillStyle = c; g.beginPath(); g.moveTo(x, 34); g.lineTo(x + 8, 28); g.lineTo(x + 16, 34); g.fill(); R("#e7c27d", x + 6, 12, 4, 10); R("#e7c27d", x + 4, 15, 8, 2); });
+      R("#3a2616", 262, 6, 24, 32); R(night ? "#10163a" : "#9ad7ff", 264, 8, 20, 28); R("#3a2616", 273, 8, 2, 28); R("#3a2616", 264, 21, 20, 2);
+      if (night) { R("#ffffff", 268, 12, 1, 1); R("#ffffff", 278, 18, 1, 1); R("#fff6d0", 280, 11, 3, 3); }
+      R("#2a1a0e", 30, 56, 230, 24); R("#4a2e18", 30, 56, 230, 22);
+      for (let i = 0; i < 9; i++) { R("#5a3a22", 34 + i * 25, 62, 20, 14); R("rgba(0,0,0,.25)", 34 + i * 25, 62, 20, 1); }
+      R("#7a4f2a", 28, 50, 234, 8); R("rgba(255,255,255,.2)", 28, 50, 234, 2);
+      R("#3a2616", 76, 20, 150, 3); R("#3a2616", 76, 34, 150, 3);
+      for (let i = 0; i < 11; i++) { const c = ["#a02c3c", "#3f7fc2", "#4cc26c", "#f2c94c", "#b27aff"][i % 5]; R(c, 80 + i * 13, 13, 5, 8); R("#dddddd", 81 + i * 13, 11, 3, 3); R(c, 82 + i * 13, 27, 5, 8); R("#dddddd", 83 + i * 13, 25, 3, 3); }
+      for (let i = 0; i < 6; i++) { R("#c9a24e", 46 + i * 28, 45, 6, 8); R("rgba(255,255,255,.4)", 47 + i * 28, 46, 1, 5); }
+      barrel(274, 66); barrel(288, 70);
+      R("#3a2616", 296, 48, 68, 42); R("#6b4423", 298, 50, 64, 38);
+      [[304, 57], [322, 60], [340, 56], [330, 72], [308, 74]].forEach(([x, y], i) => { R(i % 2 ? "#f3e6c4" : "#e9d8a6", x, y, 12, 13); R("#a02c3c", x + 5, y - 1, 2, 2); R("rgba(0,0,0,.2)", x + 2, y + 4, 8, 1); R("rgba(0,0,0,.2)", x + 2, y + 7, 6, 1); });
+      R("#8a2a36", 150, 112, 190, 118); R("#a8404e", 154, 116, 182, 110); R("#c9a24e", 154, 116, 182, 2); R("#c9a24e", 154, 224, 182, 2);
+      for (let i = 0; i < 9; i++) R("#c9a24e", 164 + i * 20, 160, 6, 6);
+      [[70, 140], [190, 160], [320, 134]].forEach(([x, y]) => {
+        R("rgba(0,0,0,.25)", x - 2, y + 24, 48, 6); R("#5a3a1a", x + 2, y - 7, 40, 6); R("#5a3a1a", x + 2, y + 27, 40, 6);
+        R("#6b4423", x, y, 44, 26); R("#8b5e34", x, y, 44, 4); R("rgba(255,255,255,.12)", x, y, 44, 1); R("rgba(0,0,0,.22)", x, y + 24, 44, 2);
+        R("#e8dcc0", x + 8, y + 8, 10, 4); R("#c9a24e", x + 24, y + 7, 5, 6); R("#c9a24e", x + 33, y + 12, 5, 6); R("#f5e9c8", x + 20, y + 13, 3, 6);
+        O("#ffd36b", x + 21.5, y + 12, 1.4); lightAt(x + 21, y + 11, 52, "#ffc060", 0.8);
+      });
+      [[130, 30], [300, 30], [400, 120]].forEach(([x, y]) => { R("#2f2a26", x - 1, 0, 2, y - 4); R("#2f2a26", x - 4, y - 4, 8, 2); R("#ffe9a0", x - 3, y - 2, 6, 6); lightAt(x, y + 2, 90, "#ffc060", 1); });
+      R("#a02c3c", 224, 250, 32, 18); R("#c9a24e", 224, 250, 32, 2); R("#c9a24e", 224, 266, 32, 2);
+    }
+    function bgHut() {
+      R("#4a3f55", 0, 0, 480, 270);
+      for (let y = 46, r = 0; y < 270; y += 12, r++) for (let x = (r % 2) * 10; x < 480; x += 20) { R(rnd(x + y) < 0.5 ? "#554a62" : "#4d4259", x, y, 19, 11); R("rgba(0,0,0,.2)", x, y + 11, 19, 1); }
+      R("#2e2438", 0, 0, 480, 46); for (let x = 0; x < 480; x += 60) R("#1f1828", x, 0, 4, 46);
+      R("#1f1828", 0, 42, 480, 5);
+      for (let s = 0; s < 2; s++) {
+        R("#3a2616", 16, 14 + s * 16, 448, 3);
+        for (let i = 0; i < 32; i++) {
+          const c = ["#e8553a", "#f2c94c", "#4cc26c", "#6bc1ff", "#b27aff", "#ffffff"][(i + s * 2) % 6], h = 7 + (i % 3) * 2;
+          R(c, 20 + i * 14, 14 + s * 16 - h, 5, h); R("#dddddd", 21 + i * 14, 14 + s * 16 - h - 2, 3, 2); R("rgba(255,255,255,.4)", 21 + i * 14, 14 + s * 16 - h + 1, 1, h - 2);
+          if (i % 5 === 0) lightAt(22 + i * 14, 8 + s * 16, 20, c, 0.7);
+        }
+      }
+      for (let i = 0; i < 6; i++) { R("#6b4423", 70 + i * 66, 0, 1, 8); R(["#4cc26c", "#8bc34a", "#c9a24e"][i % 3], 68 + i * 66, 8, 5, 8); }
+      O("#2a1f3a", 240, 150, 80); O("#4a3a7a", 240, 150, 74);
+      g.strokeStyle = "rgba(180,140,255," + (0.5 + 0.3 * Math.sin(t * 2)) + ")"; g.lineWidth = 1;
+      g.beginPath(); g.arc(240, 150, 60, 0, 6.3); g.stroke(); g.beginPath(); g.arc(240, 150, 46, 0, 6.3); g.stroke();
+      for (let i = 0; i < 8; i++) { const a = i * 0.785 + t * 0.2; R("rgba(200,170,255,.7)", 240 + Math.cos(a) * 53 - 1, 150 + Math.sin(a) * 53 - 1, 3, 3); }
+      lightAt(240, 150, 90, "#b27aff", 0.7);
+      R("#5a3a22", 186, 106, 108, 40); R("#7a5230", 186, 106, 108, 5); R("rgba(0,0,0,.25)", 186, 144, 108, 2);
+      O("#1d1d24", 240, 114, 15); O("#33333c", 240, 108, 15); O("#3a8a4a", 240, 108, 12 + Math.sin(t * 5) * 0.4);
+      for (let i = 0; i < 4; i++) O("rgba(200,255,210,.6)", 234 + i * 4, 108 - ((t * 10 + i * 3) % 6), 1.4);
+      lightAt(240, 106, 80, "#6bff9a", 1);
+      R("#a02c3c", 196, 112, 10, 5); R("#3f7fc2", 197, 117, 10, 5); R("#f3e6c4", 266, 114, 12, 8); R("#e8553a", 280, 120, 5, 8); R("#ffffff", 281, 118, 3, 3);
+      barrel(36, 128); barrel(36, 114); barrel(442, 128); barrel(442, 114);
+      [[100, 60], [380, 80], [60, 200], [420, 210]].forEach(([x, y]) => { R("#f3e6c4", x, y, 3, 6); O("#ffd36b", x + 1.5, y - 1, 1.5); lightAt(x + 1, y, 40, "#ffc060", 0.8); });
+      R("#a02c3c", 224, 250, 32, 18); R("#c9a24e", 224, 250, 32, 2);
+    }
+    function bgAries() {
+      R("#9a7a58", 0, 0, 480, 270);
+      for (let y = 50, r = 0; y < 270; y += 10, r++) { R(r % 2 ? "#a38262" : "#9a7a58", 0, y, 480, 10); R("rgba(0,0,0,.14)", 0, y, 480, 1); }
+      R("#e8d8b8", 0, 0, 480, 50); R("#c9b48e", 0, 44, 480, 6);
+      for (let x = 30; x < 480; x += 60) R("#a88a5a", x, 0, 4, 44);
+      R("#6b4423", 198, 6, 54, 38); R(night ? "#1b2650" : "#9ad7ff", 200, 8, 50, 34); R("#6b4423", 224, 8, 3, 34); R("#6b4423", 200, 24, 50, 3);
+      if (night) { R("#ffffff", 210, 14, 2, 2); R("#ffffff", 236, 30, 2, 2); R("#fff6d0", 238, 12, 6, 6); }
+      R("#3a2616", 28, 58, 68, 56); R("#4a7ab8", 30, 60, 64, 52); R("#7aa6e0", 30, 60, 64, 12); R("#ffffff", 34, 64, 20, 10); R("#e8d36b", 40, 80, 8, 8); R("#d9534f", 60, 88, 8, 8); R("#4cc26c", 76, 78, 8, 8);
+      R("#a8442c", 150, 140, 180, 80); R("#c9604a", 156, 146, 168, 68); R("#e8c040", 156, 146, 168, 2); R("#e8c040", 156, 212, 168, 2);
+      for (let i = 0; i < 6; i++) { R(i % 2 ? "#f3e6c4" : "#4a7ab8", 170 + i * 26, 170, 14, 14); }
+      R("#6b4423", 380, 60, 60, 30); R("#e8553a", 388, 66, 10, 10); R("#f2c94c", 402, 66, 10, 10); R("#4cc26c", 416, 66, 10, 10); R("#5a3a1a", 380, 88, 60, 3);
+      R("#6b4423", 330, 130, 50, 30); R("#7d522b", 330, 130, 50, 5); R("#f5e9c8", 346, 122, 3, 8); O("#ffd36b", 347.5, 121, 1.5); lightAt(347, 122, 80, "#ffc060", 1);
+      R("#58554f", 440, 4, 34, 40); R("#16100c", 446, 12, 22, 32);
+      for (let i = 0; i < 4; i++) O(i % 2 ? "#ff7a1e" : "#ff9a2e", 452 + i * 5, 40 - (i % 2) * 2, 5 + Math.sin(t * 9 + i) * 0.5);
+      lightAt(457, 36, 90 + Math.sin(t * 7) * 5, "#ff9040", 1);
+      if (ar === 3) for (let i = 0; i < 7; i++) { const x = 240 + Math.sin(t * 0.8 + i * 2) * 90, y = 120 + Math.cos(t * 0.6 + i * 3) * 50, p = 0.5 + 0.5 * Math.sin(t * 3 + i * 1.7); O("rgba(255,240,120," + 0.2 * p + ")", x, y, 7); O("rgba(255,250,170,.95)", x, y, 1.4); lightAt(x, y, 36, "#fff0a0", 0.5); }
+      R("#a02c3c", 224, 250, 32, 18); R("#c9a24e", 224, 250, 32, 2);
+    }
+    function bgShed() {
+      R("#7a5a3a", 0, 0, 480, 270);
+      for (let y = 50, r = 0; y < 270; y += 12, r++) { R(r % 2 ? "#836240" : "#7a5a3a", 0, y, 480, 12); R("rgba(0,0,0,.15)", 0, y, 480, 1); }
+      R("#4a3220", 0, 0, 480, 50); for (let x = 0; x < 480; x += 40) R("#3a2616", x, 0, 4, 50);
+      R("#3a2616", 196, 6, 48, 34); R(night ? "#1b2650" : "#9be8ff", 198, 8, 44, 30); R("#3a2616", 218, 8, 4, 30);
+      R("#9a9a9a", 60, 10, 3, 30); R("#9a9a9a", 54, 10, 15, 3); R("#8b6b3a", 100, 10, 3, 32); R("#bbbbbb", 96, 38, 11, 6); R("#8b6b3a", 130, 10, 3, 32); R("#8b6b3a", 124, 10, 15, 3);
+      R("#6b4423", 280, 24, 150, 24); R("#8b5e34", 280, 24, 150, 4); R("#9a9a9a", 300, 16, 12, 8); R("#bbbbbb", 330, 14, 3, 10);
+      barrel(40, 100); barrel(56, 104); barrel(40, 130);
+      R("#d6bd82", 400, 80, 50, 60); for (let i = 0; i < 12; i++) R("#c9a24e", 402 + (i * 11) % 44, 82 + (i * 17) % 56, 6, 1);
+      if (!pail) { R("#9a9a9a", 342, 142, 14, 12); R("#7a7a7a", 342, 142, 14, 3); R("#555555", 344, 138, 10, 1); }
+      R("#2f2a26", 250, 0, 1, 52); R("#ffe9a0", 248, 52, 5, 6); lightAt(250, 56, 100, "#ffc060", 1); lightAt(220, 38, 110, "#ffeec0", 0.9); lightAt(240, 170, 170, "#ffc880", 0.5);
+      R("#a02c3c", 224, 250, 32, 18); R("#c9a24e", 224, 250, 32, 2);
+    }
+    function bgFeast() {
+      cobble(0, 0, 480, 270);
+      O("#a8a296", 240, 120, 54); O("#9a9488", 240, 120, 48);
+      R("rgba(0,0,0,.25)", 130, 82, 220, 6); R("#5a3a1a", 134, 54, 212, 6); R("#e8dcc0", 130, 58, 220, 24); R("#fff6e0", 130, 58, 220, 3);
+      [[60, 120], [260, 120]].forEach(([x, y]) => { R("rgba(0,0,0,.25)", x, y + 22, 160, 6); R("#5a3a1a", x + 4, y - 8, 152, 6); R("#5a3a1a", x + 4, y + 24, 152, 6); R("#e8dcc0", x, y, 160, 22); R("#fff6e0", x, y, 160, 3); R("rgba(0,0,0,.12)", x, y + 20, 160, 2); });
+      const dish = (x, y, k) => {
+        if (k === 0) { O("#e6e0d0", x, y, 4); R("#c0c8d0", x - 3, y - 1, 6, 2); R("#e8ecf0", x + 2, y - 1, 2, 2); }
+        else if (k === 1) { O("#d9a75c", x, y, 3.5); O("#e8c080", x - 1, y - 1, 2); }
+        else if (k === 2) { R("#6bc1ff", x - 1, y - 4, 3, 5); R("#e8553a", x + 4, y - 4, 3, 5); }
+        else { O("#d9534f", x, y, 2.5); O("#f2c94c", x + 3, y, 2.5); O("#8bc34a", x - 3, y, 2.5); }
+      };
+      for (let i = 0; i < 9; i++) { dish(142 + i * 22, 68, i % 4); dish(70 + (i % 7) * 22, 130, (i + 1) % 4); dish(270 + (i % 7) * 22, 130, (i + 2) % 4); }
+      [[150, 66], [240, 66], [330, 66], [90, 130], [210, 130], [290, 130], [400, 130]].forEach(([x, y]) => { R("#f5e9c8", x, y - 4, 2, 5); O("#ffd36b", x + 1, y - 5, 1.3); lightAt(x + 1, y - 4, 44, "#ffc060", 0.8); });
+      [[24, 40], [456, 40], [24, 220], [456, 220]].forEach(([x, y]) => { R("#3a2616", x - 2, y, 4, 40); R("#3a2616", x - 6, y - 2, 12, 3); O("#ff9a2e", x, y - 6, 4 + Math.sin(t * 9 + x) * 0.6); O("#ffd36b", x, y - 5, 2); lightAt(x, y - 6, 80, "#ff9040", 1); });
+      O("#3a2f26", 240, 214, 11); O("#ff7a1e", 240, 211, 7 + Math.sin(t * 10) * 0.8); O("#ffd36b", 240, 211, 4); lightAt(240, 208, 110 + Math.sin(t * 8) * 5, "#ff9040", 1);
+      bunting(24, 40, 240, 22, 12); bunting(240, 22, 456, 40, 12); bunting(24, 220, 456, 220, 14);
+      banner(100, 20, "#a02c3c"); banner(370, 20, "#2c4a8a"); banner(240, 18, "#a02c3c");
+      R("#a02c3c", 224, 250, 32, 18); R("#c9a24e", 224, 250, 32, 2);
+    }
+
     // ----- drawing: everything -----
     function draw() {
       g.setTransform(2, 0, 0, 2, 0, 0);
+      lights = []; chimneys = [];
       const ents = [{ y: P.y, f: () => {
         person(P.x, P.y, { body: "#e07aa3", hair: "#3b2416", legs: "#4a4a7a", long: 1 }, P.d, P.w);
+        if (dusk() && !["tavern", "hut", "ariesHome", "shed"].includes(scene)) { R("#3a3a3a", P.x - 6, P.y - 9, 1, 4); R("#ffe9a0", P.x - 8, P.y - 6, 3, 3); }
         if (pail) { R("#9a9a9a", P.x + 4, P.y - 8, 5, 5); R(pail === 2 ? "#4aa3d8" : "#555555", P.x + 4, P.y - 8, 5, 1); }
       } }];
       const addTrees = (k, c1, c2) => TREES[k].forEach(([x, y]) => ents.push({ y, f: () => tree(x, y, c1, c2) }));
@@ -1750,6 +2011,7 @@
       else if (scene === "farm") { bgFarm(); addTrees("farm"); }
       else if (scene === "tavern") { bgTavern(); Object.values(NPC).forEach(addNpc); }
       else if (scene === "ariesHome") { bgAries(); addNpc(ARIES); }
+      else if (scene === "feast") { bgFeast(); FEAST_NPC.forEach(addNpc); }
       else if (scene === "meadow") { bgMeadow(); [[40, 90], [440, 110], [60, 230], [420, 230]].forEach(([x, y]) => ents.push({ y, f: () => tree(x, y) })); }
       else if (scene === "shed") bgShed();
       else if (scene === "hut") { bgHut(); addNpc(ALCH); }
@@ -1759,20 +2021,14 @@
       ents.sort((a, b) => a.y - b.y).forEach(e => e.f());
       if (mini && mini.k === "fish") fishWorld();
       if (scene === "village" && early === 4) shouts();
+      wpDraw(false);
       if (scene === "meadow" && !night) { g.fillStyle = "rgba(30,20,90,.42)"; g.fillRect(0, 0, 480, 270); }
-      if (scene !== "tavern" && scene !== "hut") {
-        if (tod === "eve") { g.fillStyle = "rgba(255,130,50,.17)"; g.fillRect(0, 0, 480, 270); }
-        if (tod === "dawn") { g.fillStyle = "rgba(255,170,170,.2)"; g.fillRect(0, 0, 480, 270); }
-      }
-
-      if (night && scene !== "tavern" && scene !== "hut" && scene !== "ariesHome" && scene !== "shed") {
-        const gr = g.createRadialGradient(P.x, P.y - 8, 16, P.x, P.y - 8, 170);
-        gr.addColorStop(0, "rgba(10,14,60,.25)"); gr.addColorStop(1, "rgba(6,8,40,.8)");
-        g.fillStyle = gr; g.fillRect(0, 0, 480, 270);
-        if (scene === "forest") for (let i = 0; i < 9; i++) O("rgba(255,240,140," + (0.5 + 0.5 * Math.sin(t * 3 + i)) + ")", (i * 61) % 470 + Math.sin(t + i) * 10, (i * 47) % 250 + Math.cos(t * 0.8 + i) * 8, 1.4);
-      }
+      if (scene === "forest" && lily === 1) lightAt(364, 110, 70, "#ff9ec8", 1);
+      lighting();
+      if (scene === "forest" && night) for (let i = 0; i < 9; i++) O("rgba(255,240,140," + (0.5 + 0.5 * Math.sin(t * 3 + i)) + ")", (i * 61) % 470 + Math.sin(t + i) * 10, (i * 47) % 250 + Math.cos(t * 0.8 + i) * 8, 1.4);
       if (scene === "forest" && lily === 1) flower(364, 110, 8, true);
       if (scene === "meadow") for (const f of ff) { const p = 0.5 + 0.5 * Math.sin(t * 3 + f.ph); O("rgba(255,240,120," + 0.18 * p + ")", f.x, f.y, 7); O("rgba(255,250,170,.95)", f.x, f.y, 1.4); }
+      wpDraw(true);
 
       // ----- interface (drawn at full size) -----
       g.setTransform(1, 0, 0, 1, 0, 0);
