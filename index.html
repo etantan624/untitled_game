@@ -58,60 +58,76 @@
   #bossCtl button:active { background: rgba(214, 58, 138, .7); }
 
   .gate {
-    position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; justify-items: center; gap: 8px;
-    background: rgba(6, 18, 12, .9); color: #fff6e0; font-family: Georgia, serif; cursor: pointer; transition: opacity .6s;
+    position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; justify-items: center; gap: 10px; cursor: pointer; overflow: hidden;
+    background: radial-gradient(ellipse at 50% 40%, rgba(60, 30, 80, .72), rgba(8, 4, 18, .94) 72%);
+    -webkit-backdrop-filter: blur(5px) brightness(.6); backdrop-filter: blur(5px) brightness(.6);
+    color: #fff1d0; font-family: Georgia, serif; transition: opacity .7s;
   }
+  .gate::before {
+    content: ""; position: absolute; inset: 0;
+    background-image: radial-gradient(2px 2px at 12% 22%, #fff, transparent), radial-gradient(1.5px 1.5px at 28% 68%, #ffe9b0, transparent), radial-gradient(2px 2px at 44% 14%, #fff, transparent), radial-gradient(1.5px 1.5px at 63% 80%, #ffd0e8, transparent), radial-gradient(2px 2px at 78% 30%, #fff, transparent), radial-gradient(1.5px 1.5px at 90% 62%, #ffe9b0, transparent), radial-gradient(1.5px 1.5px at 8% 86%, #fff, transparent), radial-gradient(2px 2px at 56% 46%, #ffd0e8, transparent);
+    animation: twinkle 3.2s ease-in-out infinite alternate;
+  }
+  .gate::after { content: ""; position: absolute; width: 140px; height: 2px; top: 18%; left: -160px; background: linear-gradient(90deg, transparent, #fff); animation: shoot 5s linear infinite; }
+  .gate > * { position: relative; }
   .gate.hide { opacity: 0; pointer-events: none; }
-  .gate-text { font-size: clamp(22px, 4vw, 44px); animation: gatePulse 1.8s ease-in-out infinite; }
+  .gate-star { font-size: clamp(30px, 6vw, 64px); color: #ffd36b; text-shadow: 0 0 18px #ffb040; animation: orn 2.6s ease-in-out infinite; }
+  .gate-text { font-size: clamp(22px, 4vw, 44px); letter-spacing: .08em; animation: gatePulse 1.8s ease-in-out infinite; }
   .gate small { font-size: clamp(12px, 1.8vw, 18px); color: #cfe3c0; }
   @keyframes gatePulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
-  @media (prefers-reduced-motion: reduce) { .gate-text { animation: none; } }
+  @keyframes twinkle { from { opacity: .45; } to { opacity: 1; } }
+  @keyframes shoot { 0% { transform: translate(0, 0) rotate(24deg); opacity: 0; } 6% { opacity: 1; } 28% { transform: translate(860px, 380px) rotate(24deg); opacity: 0; } 100% { transform: translate(860px, 380px) rotate(24deg); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .gate-text, .gate-star, .gate::before, .gate::after { animation: none; } }
 
   /* ---------- Start screen ---------- */
   .title {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    pointer-events: none;                 /* the bow behind it still follows your pointer */
-    background: linear-gradient(rgba(8, 28, 18, .12), rgba(8, 28, 18, .45));
-    transition: opacity .6s ease;
+    position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 3.5% 4% 12%; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 45%, rgba(20, 8, 30, 0) 30%, rgba(20, 8, 30, .5) 100%), linear-gradient(rgba(20, 8, 30, .38), rgba(20, 8, 30, 0) 40%, rgba(20, 8, 30, .45));
+    transition: opacity .8s ease;
   }
   .title.hide { opacity: 0; }
-  .title-card {
-    pointer-events: auto;
-    text-align: center;
-    padding: 4% 7%;
-    max-width: 86%;
-    border-radius: 22px;
-    color: #24331f;
-    background: rgba(255, 255, 255, .92);
-    box-shadow: 0 18px 50px rgba(0, 0, 0, .35);
-    animation: titleIn .8s cubic-bezier(.2, 1.3, .4, 1) both;
+  .title-foot { pointer-events: auto; display: grid; justify-items: center; gap: 8px; }
+  .title-card { text-align: center; display: grid; justify-items: center; gap: clamp(8px, 1.6vw, 18px); max-width: 92%; animation: titleIn 1.2s cubic-bezier(.2, 1.1, .3, 1) both; }
+  .title.hide .title-card { transform: translateY(-14px) scale(.96); transition: transform .8s ease; }
+  .title-orn { display: flex; align-items: center; gap: 10px; color: #ffd98a; font-size: clamp(14px, 2vw, 22px); }
+  .title-orn span { width: clamp(40px, 9vw, 120px); height: 2px; background: linear-gradient(90deg, transparent, #ffd98a); }
+  .title-orn span:last-child { background: linear-gradient(270deg, transparent, #ffd98a); }
+  .title-orn i { font-style: normal; animation: orn 2.4s ease-in-out infinite; }
+  .title-card h1 {
+    font-size: clamp(34px, 8.2vw, 104px); line-height: 1; letter-spacing: .02em; font-family: Georgia, "Times New Roman", serif;
+    background: linear-gradient(100deg, #fff1b8 0%, #ffd36b 30%, #ffae3d 50%, #ffd36b 70%, #fff1b8 100%); background-size: 220% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 3px 0 #5a2a10) drop-shadow(0 6px 0 #3a1a0a) drop-shadow(0 0 22px rgba(255, 170, 70, .7));
+    animation: shimmer 5s linear infinite, bob 4s ease-in-out infinite;
   }
-  .title.hide .title-card { transform: scale(.9); transition: transform .6s ease; }
-  .title-icon { font-size: clamp(34px, 7vw, 72px); line-height: 1; animation: bob 2.4s ease-in-out infinite; }
-  .title-card h1 { font-size: clamp(26px, 5.2vw, 60px); margin: .2em 0 .25em; }
-  .title-card p  { font-size: clamp(14px, 2.2vw, 24px); line-height: 1.4; margin-bottom: 1.1em; }
-  .title-card small { display: block; margin-top: 1em; font-size: clamp(12px, 1.6vw, 16px); color: #4b6a42; }
+  .title-ribbon {
+    padding: .5em 1.6em; max-width: min(760px, 92%); border: 2px solid #e7c27d; border-radius: 6px;
+    background: linear-gradient(rgba(60, 25, 10, .78), rgba(40, 15, 8, .78));
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .45), inset 0 0 0 3px rgba(231, 194, 125, .25);
+  }
+  .title-ribbon p { margin: 0; color: #fff1d0; font: italic clamp(13px, 2.1vw, 22px) / 1.45 Georgia, serif; text-shadow: 0 1px 2px #000; }
   .btn.play {
-    margin-top: 0;
-    padding: .6em 1.8em;
-    background: #3f8f2a;
-    color: #fff;
-    font-size: clamp(18px, 3vw, 30px);
-    box-shadow: 0 6px 0 #2b6a1a, 0 0 0 0 rgba(63, 143, 42, .6);
-    transition: transform .1s;
-    animation: ring 1.8s ease-out infinite;
+    position: relative; margin-top: clamp(6px, 1.4vw, 16px); padding: .55em 2.1em; border: 3px solid #e7c27d; border-radius: 12px; cursor: pointer;
+    background: linear-gradient(#a56a34, #7a4a22 60%, #5e3818); color: #fff1d0; font: bold clamp(20px, 3.4vw, 34px) Georgia, serif; letter-spacing: .06em; text-shadow: 0 2px 0 #3a1e0a;
+    box-shadow: 0 6px 0 #3a1e0a, 0 10px 22px rgba(0, 0, 0, .5), inset 0 2px 0 rgba(255, 255, 255, .25), inset 0 0 0 2px rgba(0, 0, 0, .25);
+    transition: transform .12s, filter .12s; animation: ring 2.2s ease-out infinite;
   }
-  .btn.play:hover  { transform: translateY(-2px); }
-  .btn.play:active { transform: translateY(4px); box-shadow: 0 2px 0 #2b6a1a; }
-  @keyframes titleIn { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: scale(1); } }
-  @keyframes bob  { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .btn.play span { color: #ffd36b; margin-right: .3em; }
+  .btn.play::before, .btn.play::after { content: ""; position: absolute; top: 50%; width: 7px; height: 7px; margin-top: -3px; border-radius: 50%; background: #3a1e0a; box-shadow: inset 0 1px 0 #8a6a3a; }
+  .btn.play::before { left: 10px; }
+  .btn.play::after { right: 10px; }
+  .btn.play:hover { transform: translateY(-3px); filter: brightness(1.12); }
+  .btn.play:active { transform: translateY(4px); box-shadow: 0 2px 0 #3a1e0a, 0 4px 10px rgba(0, 0, 0, .5); }
+  .btn.play:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+  .title-card small { color: #ffe9c0; text-shadow: 0 1px 2px #000; font-size: clamp(11px, 1.5vw, 15px); opacity: .85; }
+  @keyframes titleIn { from { opacity: 0; transform: translateY(24px) scale(.96); } to { opacity: 1; transform: none; } }
+  @keyframes shimmer { to { background-position: -220% 0; } }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  @keyframes orn { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.35) rotate(90deg); } }
   @keyframes ring {
-    0%   { box-shadow: 0 6px 0 #2b6a1a, 0 0 0 0 rgba(63, 143, 42, .6); }
-    70%  { box-shadow: 0 6px 0 #2b6a1a, 0 0 0 16px rgba(63, 143, 42, 0); }
-    100% { box-shadow: 0 6px 0 #2b6a1a, 0 0 0 0 rgba(63, 143, 42, 0); }
+    0%   { box-shadow: 0 6px 0 #3a1e0a, 0 10px 22px rgba(0, 0, 0, .5), 0 0 0 0 rgba(255, 211, 107, .6); }
+    70%  { box-shadow: 0 6px 0 #3a1e0a, 0 10px 22px rgba(0, 0, 0, .5), 0 0 0 18px rgba(255, 211, 107, 0); }
+    100% { box-shadow: 0 6px 0 #3a1e0a, 0 10px 22px rgba(0, 0, 0, .5), 0 0 0 0 rgba(255, 211, 107, 0); }
   }
 
   /* ---------- Message card (after the transition) ---------- */
@@ -271,7 +287,7 @@
   #finaleCanvas { width: 100%; height: 100%; display: block; }
 
   @media (prefers-reduced-motion: reduce) {
-    .title-card, .title-icon, .btn.play { animation: none; }
+    .title-card, .title-card h1, .title-orn i, .btn.play { animation: none; }
     .card { animation: none; }
     .envelope { display: none; }
     .paper { animation: none; opacity: 1; }
@@ -284,13 +300,15 @@
 <div class="wrap">
   <canvas id="game" aria-label="Archery game: aim with the pointer and click to shoot the target"></canvas>
   <canvas id="rpg" aria-label="Village adventure: move with the arrow keys or WASD, or touch and hold"></canvas>
-  <div id="gate" class="gate" role="button" tabindex="0" aria-label="Tap to begin"><div class="gate-text">&#9834; Tap to begin</div><small>sound on</small></div>
+  <div id="gate" class="gate" role="button" tabindex="0" aria-label="Tap to begin"><div class="gate-star">&#10022;</div><div class="gate-text">Tap to begin</div><small>&#9834; sound on</small></div>
   <div id="title" class="title">
     <div class="title-card">
-      <div class="title-icon" aria-hidden="true">&#127993;</div>
+      <div class="title-orn" aria-hidden="true"><span></span><i>&#10022;</i><span></span></div>
       <h1 id="titleText"></h1>
-      <p id="titleSub"></p>
-      <button class="btn play" id="playBtn">&#9654; Play</button>
+      <div class="title-ribbon"><p id="titleSub"></p></div>
+    </div>
+    <div class="title-foot">
+      <button class="btn play" id="playBtn"><span>&#9654;</span> Play</button>
       <small>Move: WASD / arrows, or touch and hold &middot; Interact: E, Space or the E button</small>
     </div>
   </div>
@@ -333,10 +351,9 @@
   const MESSAGE_TITLE = "Hi Crush >_<";
   const MESSAGE_TEXT  = "";
 
-  const TITLE_TEXT = "A Little Valley Tale";
-  const TITLE_SUB  = "Follow Ysa through the village, help a farmer, find a flower that blooms under the stars, and answer one last challenge.";
-
-  const LETTER_TITLE = "To Yesha Camachowssss,";
+  const TITLE_TEXT = "Stargazing Lilies";
+  const TITLE_SUB  = "";
+  const LETTER_TITLE = "To Yesha Camachowssss";
   const LETTER_BODY = [
     "so uhm, hi pooo so I guess you've noticed or nahahalata mo sakin to hehe. yesss poo I have a crush on youuuuu, and its very big. like dinosaur big. rauwr.",
   "Anyways, jokes aside I actually have a crush on you po like very big and sa totoo lang bihira lang ako magkagusto sa isang tao kaya eto ako ngayon baliw na baliw sayoooo.",
@@ -347,7 +364,7 @@
   "and just to be clear po, I'm not saying na ayaw ko ng commitment or anything like that. I just don't want to rush into something we're not entirely ready for. I want to take things slowly, get to know you better, and see where this goes. If things work out between us, then I'd genuinely be happy to see where we could go. I just want us to enjoy getting to know each other without putting too much pressure on ourselves hehe."
 
  ];
-  const LETTER_SIGN = "Always yours,\nAshhhh";
+  const LETTER_SIGN = "Always yours,\n  -Ashhhhh";
 
   // ---- Sound ----
   // Music and sound effects are made by the browser, so no audio files are needed.
@@ -360,7 +377,7 @@
   const FISH_MUSIC_FILE   = "roslit-bay.mp3";   // the pier (fishing)
   const BREW_MUSIC_FILE   = "take-five.mp3";   // the potion table (brewing)
   const STAR_MUSIC_FILE   = "dance-of-the-moonlight-jellies.mp3";   // the Whispering Woods (stargazing)
-  const FEAST_MUSIC_FILE  = "";   // the Feast Day banquet
+  const FEAST_MUSIC_FILE  = "latch.mp3";   // the Feast Day banquet
   const BOSS_MUSIC_FILE   = "zoltraak.mp3";   // the boss fight
   const GAME_MUSIC_FILE   = "";   // the archery duel (also plays anywhere whose own slot is empty)
   const LOVE_MUSIC_FILE   = "";   // after the glass shatters, during the message card
@@ -894,7 +911,7 @@
       "Go home and rest. Jeroa wants to fish at dawn.",
       "Meet Jeroa at the pier, east of town.",
       "Catch " + FISH_GOAL + " fish with Jeroa for the feast (" + fishN + "/" + FISH_GOAL + ").",
-      "Head back into town. You can hear someone shouting near the bakery stall.",
+      "Head back into town. Someone might need some help.",
       fennBriefed ? "Brew 3 potions at the alchemist\u2019s cauldron (" + brewed.reduce((a, b) => a + b, 0) + "/3)." : "Help the alchemist with the feast potions. His hut is just past the fountain.",
       "Go home and rest. Tomorrow is another busy day for the feast."
     ][early];
@@ -1415,16 +1432,21 @@
     };
     const pos = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * 480, y: (e.clientY - r.top) / r.height * 270 }; };
     cv.addEventListener("pointerdown", e => {
+      if (titleMode) {                                  // tap the scene for a little shower of sparkles
+        const q = pos(e);
+        for (let i = 0; i < 16; i++) wpSpawn("fw", q.x, q.y, { vx: (Math.random() - 0.5) * 70, vy: (Math.random() - 0.5) * 70 - 10, d: 1.1, c: ["#ffd36b", "#ff9ec8", "#ffffff"][i % 3] });
+        snd.twinkle(); return;
+      }
       if (talk || cut) { act(); return; }
       if (mini) { const q = pos(e); if (mini.k === "fish") fishPress(); else mixClick(q.x * 2, q.y * 2); return; }
       hold = true; tgt = pos(e);
     });
-    cv.addEventListener("pointermove", e => { if (hold) tgt = pos(e); });
+    cv.addEventListener("pointermove", e => { if (titleMode) { const q = pos(e); tparT.x = (q.x / 480 - 0.5) * 2; tparT.y = (q.y / 270 - 0.5) * 2; tIdle = 0; } else if (hold) tgt = pos(e); });
     ["pointerup", "pointercancel", "pointerleave"].forEach(ev => cv.addEventListener(ev, () => { hold = false; tgt = null; }));
     actBtn.addEventListener("pointerdown", e => { e.preventDefault(); act(); });
     useBtn.addEventListener("pointerdown", e => { e.preventDefault(); useScope(); });
     addEventListener("keydown", e => {
-      if (!on) return;
+      if (!on || titleMode) return;
       const k = e.key.toLowerCase();
       keys[k] = true;
       if (mini && k === "escape") mini = null;
@@ -1437,6 +1459,13 @@
 
     // ----- update -----
     function step(dt) {
+      if (titleMode) {
+        tIdle += dt;
+        if (tIdle > 2.5) { tparT.x = Math.sin(t * 0.25) * 0.55; tparT.y = Math.cos(t * 0.2) * 0.25; }
+        tpar.x += (tparT.x - tpar.x) * Math.min(1, dt * 3); tpar.y += (tparT.y - tpar.y) * Math.min(1, dt * 3);
+        wpStep(dt);
+        return;
+      }
       if (fade.s === 1) { fade.a = Math.min(1, fade.a + dt * 3); if (fade.a >= 1) { const cb = fade.cb; fade.cb = null; if (cb) cb(); fade.s = 2; fade.h = fade.hold; } }
       else if (fade.s === 2) { fade.h -= dt; if (fade.h <= 0) fade.s = 3; }
       else if (fade.s === 3) { fade.a = Math.max(0, fade.a - dt * 3); if (fade.a <= 0) { fade.s = 0; const af = fade.after; fade.after = null; if (af) af(); } }
@@ -1600,12 +1629,13 @@
     function wpStep(dt) {
       const indoor = ["tavern", "hut", "ariesHome", "shed"].includes(scene), out = !indoor;
       if (out && !night && scene !== "feast" && Math.random() < dt * 5) wpSpawn("mote", Math.random() * 480, 20 + Math.random() * 230, { vx: 3 + Math.random() * 4, vy: -1 + Math.random() * 2, d: 0.12 });
-      if (["village", "farm", "meadow"].includes(scene) && !night && Math.random() < dt * 0.8) wpSpawn("leaf", Math.random() * 480, -6, { vx: 10 + Math.random() * 10, vy: 12 + Math.random() * 8, d: 0.1, c: ["#d9a23a", "#c4662e", "#8fbf4a"][(Math.random() * 3) | 0] });
+      if (["village", "farm", "meadow", "title"].includes(scene) && !night && Math.random() < dt * 0.8) wpSpawn("leaf", Math.random() * 480, -6, { vx: 10 + Math.random() * 10, vy: 12 + Math.random() * 8, d: 0.1, c: ["#d9a23a", "#c4662e", "#8fbf4a"][(Math.random() * 3) | 0] });
+      if (scene === "title" && wp.filter(p => p.k === "lantern").length < 6 && Math.random() < dt * 0.6) wpSpawn("lantern", 100 + Math.random() * 300, 205, { vx: 3, vy: -9 - Math.random() * 5, d: 0.025 });
       for (const c of chimneys) if (out && Math.random() < dt * 4) wpSpawn("smoke", c.x + (Math.random() - 0.5) * 2, c.y, { vx: 3, vy: -9, d: 0.35, s: 2 });
       if (scene === "village" && Math.random() < dt * 14) wpSpawn("drop", 226 + (Math.random() - 0.5) * 4, 90, { vx: (Math.random() - 0.5) * 18, vy: -34 - Math.random() * 14, d: 1.4 });
       if (scene === "hut" && Math.random() < dt * 6) wpSpawn("steam", 240 + (Math.random() - 0.5) * 14, 100, { vx: (Math.random() - 0.5) * 4, vy: -14, d: 0.5 });
       if (P.w && Math.random() < dt * 18) wpSpawn("dust", P.x + (Math.random() - 0.5) * 4, P.y - 1, { vx: -4 * (P.d === "r" ? 1 : P.d === "l" ? -1 : 0), vy: -4, d: 1.8 });
-      if (night && ["village", "farm", "feast"].includes(scene) && wp.filter(p => p.k === "fly").length < 8 && Math.random() < dt * 2) wpSpawn("fly", Math.random() * 480, 100 + Math.random() * 150, { d: 0.07 });
+      if ((night || scene === "title") && ["village", "farm", "feast", "title"].includes(scene) && wp.filter(p => p.k === "fly").length < 10 && Math.random() < dt * 2) wpSpawn("fly", Math.random() * 480, 100 + Math.random() * 150, { d: 0.07 });
       if (!night && ["village", "meadow", "farm"].includes(scene) && wp.filter(p => p.k === "bfly").length < 4 && Math.random() < dt) wpSpawn("bfly", Math.random() * 480, 60 + Math.random() * 180, { d: 0.05, c: ["#ffb3d9", "#ffe27a", "#9ad7ff"][(Math.random() * 3) | 0] });
       for (const p of wp) {
         p.l -= p.d * dt; p.ph += dt * 4;
@@ -1613,6 +1643,7 @@
         if (p.k === "fly" || p.k === "bfly") { p.r += (Math.random() - 0.5) * 6 * dt; p.vx = Math.cos(p.r) * 14; p.vy = Math.sin(p.r) * 8; }
         if (p.k === "leaf") p.vx += Math.sin(p.ph) * 4 * dt;
         if (p.k === "fw") { p.vy += 30 * dt; p.vx *= 0.985; }
+        if (p.k === "lantern") p.vx = Math.sin(p.ph * 0.5) * 4;
         if (p.k === "rocket" && p.y <= p.ty) { p.l = 0; fwBurst(p.x, p.y, p.c); }
         p.x += p.vx * dt; p.y += p.vy * dt;
         if (p.k === "smoke" || p.k === "steam") p.s += 3 * dt;
@@ -1627,6 +1658,7 @@
         if (after) {
           if (p.k === "fly") { const b = 0.5 + 0.5 * Math.sin(p.ph); O("rgba(255,240,120," + 0.2 * b * a + ")", p.x, p.y, 6); O("rgba(255,250,170," + a + ")", p.x, p.y, 1.3); }
           else if (p.k === "fw") { O(hexA(p.c, 0.3 * a), p.x, p.y, 3); O(hexA(p.c, a), p.x, p.y, 1.2); }
+          else if (p.k === "lantern") { O(hexA("#ffb050", 0.28 * a), p.x, p.y, 8); R("#ff9a3a", p.x - 2, p.y - 3, 4, 6); R("#ffd36b", p.x - 1, p.y - 2, 2, 3); R("#7a3a1a", p.x - 2, p.y - 3, 4, 1); }
           else if (p.k === "rocket") { O("#ffffff", p.x, p.y, 1.4); O(hexA(p.c, 0.5), p.x, p.y + 3, 1.6); }
         } else if (p.k === "mote") O("rgba(255,250,200," + 0.5 * a + ")", p.x, p.y, 0.8);
         else if (p.k === "leaf") { g.save(); g.translate(p.x, p.y); g.rotate(p.ph); R(p.c, -1.5, -1, 3, 2); g.restore(); }
@@ -1996,8 +2028,71 @@
       R("#a02c3c", 224, 250, 32, 18); R("#c9a24e", 224, 250, 32, 2);
     }
 
+    // ----- the splash screen: a golden-hour panorama of the valley that drifts with your pointer -----
+    let titleMode = false, tIdle = 9;
+    const tpar = { x: 0, y: 0 }, tparT = { x: 0, y: 0 };
+    const cloud = (x, y, s, c1, c2) => {
+      const parts = [[0, 0, 22], [16, -5, 18], [-16, -3, 15], [30, 2, 12]];
+      parts.forEach(([dx, dy, r]) => ELLA(c2, x + dx * s, y + dy * s + 3 * s, r * s, r * s * 0.5));
+      parts.forEach(([dx, dy, r]) => ELLA(c1, x + dx * s, y + dy * s, r * s, r * s * 0.5));
+    };
+    const ridge = (color, base, amp, f1, f2, shift) => {
+      for (let x = -30; x < 510; x++) { const h = Math.round(base - Math.abs(Math.sin((x + shift) * f1)) * amp - Math.sin((x + shift) * f2) * amp * 0.3); R(color, x, h, 1, 170 - h); }
+    };
+    function castle(x, y) {
+      const c = "#35254f", lit = "#ffd36b";
+      R(c, x - 20, y - 14, 40, 14); for (let i = 0; i < 8; i++) R(c, x - 20 + i * 5, y - 17, 3, 3);
+      R(c, x - 8, y - 34, 16, 34); for (let i = 0; i < 4; i++) R(c, x - 8 + i * 4, y - 37, 3, 3);
+      [-26, 26].forEach(dx => { R(c, x + dx - 4, y - 28, 8, 28); g.fillStyle = c; g.beginPath(); g.moveTo(x + dx - 6, y - 28); g.lineTo(x + dx, y - 38); g.lineTo(x + dx + 6, y - 28); g.fill(); R(lit, x + dx - 1, y - 22, 2, 3); });
+      g.fillStyle = c; g.beginPath(); g.moveTo(x - 10, y - 37); g.lineTo(x, y - 51); g.lineTo(x + 10, y - 37); g.fill();
+      R("#8a5a30", x, y - 65, 1, 14); R("#d9534f", x + 1, y - 64 + Math.sin(t * 5) * 0.4, 6 + Math.sin(t * 6), 3);
+      R(lit, x - 2, y - 26, 2, 3); R(lit, x + 2, y - 20, 2, 3); R(lit, x - 14, y - 8, 2, 3); R(lit, x + 12, y - 8, 2, 3);
+    }
+    function bgTitle() {
+      const ox = tpar.x, oy = tpar.y;
+      ["#2b1b4d", "#3d2260", "#52296e", "#6e3274", "#8d3d76", "#b04e74", "#d1636c", "#ec7e62", "#f79d5c", "#fbbd6a", "#fdd98a"].forEach((c, i) => R(c, 0, i * 12, 480, 12));
+      for (let i = 0; i < 40; i++) R(Math.sin(t * 2 + i) > 0 ? "#ffffff" : "#a99fd0", rnd(i + 40) * 480 - ox * 2, rnd(i + 90) * 56, 1, 1);
+      const sx = 150 - ox * 4, sy = 128 + oy * 2;
+      O("rgba(255,230,160,.22)", sx, sy, 64); O("rgba(255,220,140,.34)", sx, sy, 40); O("#fff1b8", sx, sy, 22); O("#ffe08a", sx, sy, 18);
+      g.globalCompositeOperation = "lighter";
+      for (let i = 0; i < 9; i++) { const a = -2.7 + i * 0.28 + Math.sin(t * 0.3 + i) * 0.03; g.fillStyle = "rgba(255,210,140,.06)"; g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + Math.cos(a - 0.06) * 320, sy + Math.sin(a - 0.06) * 320); g.lineTo(sx + Math.cos(a + 0.06) * 320, sy + Math.sin(a + 0.06) * 320); g.fill(); }
+      g.globalCompositeOperation = "source-over";
+      lightAt(sx, sy, 150, "#ffd890", 0.8);
+      [[60, 40, 1.2], [190, 24, 1], [330, 50, 1.4], [430, 22, 0.9], [270, 84, 0.8]].forEach(([bx, by, s], i) => cloud(((bx + t * (3 + i)) % 560) - 40 - ox * 3, by, s, "#ffd9b0", "#f2a07a"));
+      for (let i = 0; i < 5; i++) { const x = ((t * 14 + i * 110) % 540) - 30 - ox * 5, y = 52 + i * 11 + Math.sin(t * 0.8 + i) * 3, f = Math.sin(t * 9 + i * 2) * 2; R("#2a1b3a", x - 3, y + f, 3, 1); R("#2a1b3a", x, y - f, 3, 1); R("#2a1b3a", x - 1, y, 2, 1); }
+      ridge("#9a5a86", 136, 30, 0.021, 0.05, ox * 3);
+      castle(380 - ox * 6, 130);
+      ridge("#6e4378", 148, 22, 0.027, 0.07, ox * 8);
+      ridge("#4a3262", 160, 16, 0.033, 0.09, ox * 12);
+      for (let i = 0; i < 26; i++) { const x = i * 19 - ox * 12 + 4, y = 150 + rnd(i + 3) * 8; O("#34244d", x, y, 6 + rnd(i) * 3); R("#34244d", x - 1, y, 2, 8); }
+      g.save(); g.beginPath(); g.rect(0, 148, 480, 122); g.clip(); grass("#5a9a48", "#4d8a40", "#68a856"); g.restore();
+      const rw = y => 34 + (y - 150) * 1.1, cx = 240 - ox * 10;
+      g.fillStyle = "#8d877c"; g.beginPath(); g.moveTo(cx - rw(150) / 2, 150); g.lineTo(cx + rw(150) / 2, 150); g.lineTo(cx + rw(270) / 2, 270); g.lineTo(cx - rw(270) / 2, 270); g.fill();
+      for (let i = 0; i < 260; i++) { const y = 150 + rnd(i) * 120, w = rw(y); R(rnd(i + 5) < 0.5 ? "#a39d90" : "#9a9488", cx - w / 2 + rnd(i + 300) * w, y, 4 + (y - 150) / 20, 2 + (y - 150) / 40); }
+      const H = (x, y, w, h, o) => { const dx = -ox * 14; house(x + dx, y, w, h, { ...o, door: o.door + dx, wins: o.wins.map(v => v + dx), chimney: o.chimney + dx }); };
+      H(10, 112, 104, 78, { wall: "#e6d2a4", roof: "#a8402e", door: 62, wins: [30, 94], chimney: 40, shutter: "#4a7ab8" });
+      H(124, 136, 70, 54, { wall: "#d9b27a", roof: "#4a7ab8", door: 160, wins: [140, 180], chimney: 150, shutter: "#c9604a" });
+      H(286, 130, 80, 60, { wall: "#e0c690", roof: "#7a3b2a", door: 326, wins: [304, 348], chimney: 340, shutter: "#8a3a3a" });
+      H(372, 108, 110, 82, { wall: "#d9c08a", roof: "#6b2e22", door: 428, dw: 22, dh: 26, wins: [392, 464], chimney: 400, shutter: "#8a3a3a" });
+      bunting(196 - ox * 14, 142, 284 - ox * 14, 142, 9); bunting(40 - ox * 14, 128, 124 - ox * 14, 138, 7); bunting(366 - ox * 14, 136, 380 - ox * 14, 120, 5);
+      lamp(198 - ox * 12, 214); lamp(282 - ox * 12, 214); banner(212 - ox * 12, 152, "#a02c3c"); banner(262 - ox * 12, 152, "#2c4a8a");
+      g.save(); g.translate(24 - ox * 22, 268); g.scale(1.9, 1.9); tree(0, 0); g.restore();
+      g.save(); g.translate(456 - ox * 22, 264); g.scale(1.9, 1.9); tree(0, 0); g.restore();
+      const yx = 240 - ox * 12, yy = 240;                                 // Ysa, looking up the road towards the castle
+      g.save(); g.translate(yx, yy); g.scale(1.6, 1.6); person(0, 0, { body: "#e07aa3", hair: "#3b2416", legs: "#4a4a7a", long: 1 }, "u", 0); R("#3a3a3a", 6, -13, 1, 5); R("#ffe9a0", 5, -9, 3, 4); g.restore();
+      lightAt(yx + 8, yy - 14, 80, "#ffc870", 1);
+      for (let i = 0; i < 64; i++) { const x = i * 7.6 - ox * 28, h = 6 + (i % 5) * 2, sw = Math.sin(t * 1.6 + i) * 1.4; R(i % 3 ? "#2f7a30" : "#3d9a3a", x + sw, 270 - h, 1, h); R("#2f7a30", x + sw * 0.5, 270 - h * 0.5, 1, h * 0.5); }
+      for (let i = 0; i < 20; i++) { const x = i * 25 + 8 - ox * 30, h = 14 + (i % 4) * 3, sw = Math.sin(t * 1.5 + i) * 1.6, y = 268; R("#2f7a30", x, y - h, 1, h); O(["#ff9ec8", "#ffe27a", "#ffffff", "#c9a6ff"][i % 4], x + sw, y - h, 3); O("#fff7c0", x + sw, y - h, 1.2); }
+    }
+    function drawTitle() {
+      g.setTransform(2, 0, 0, 2, 0, 0);
+      lights = []; chimneys = [];
+      bgTitle(); wpDraw(false); lighting(); wpDraw(true);
+    }
+
     // ----- drawing: everything -----
     function draw() {
+      if (titleMode) { drawTitle(); return; }
       g.setTransform(2, 0, 0, 2, 0, 0);
       lights = []; chimneys = [];
       const ents = [{ y: P.y, f: () => {
@@ -2106,7 +2201,12 @@
       raf = requestAnimationFrame(loop);
     }
     return {
+      title() {
+        titleMode = true; on = true; scene = "title"; tod = "eve"; night = false;
+        cv.style.display = "block"; cancelAnimationFrame(raf); prev = performance.now(); raf = requestAnimationFrame(loop);
+      },
       begin() {
+        titleMode = false; scene = "village"; tod = "day"; wp = []; cancelAnimationFrame(raf);
         lastScene = null; lastMini = null;
         on = true;
         cv.style.display = "block";
@@ -2133,6 +2233,7 @@
       }
     };
   })();
+  RPG.title();                                      // the splash screen scene starts moving right away
 
 
   // ---------- Buttons ----------
